@@ -1,0 +1,3551 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta content="text/html; charset=utf-8" http-equiv="Content-Type">
+  <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
+  <title>Implementation Notes — SVG 2</title>
+  <meta content="ED" name="w3c-status">
+  <link href="https://www.w3.org/StyleSheets/TR/2021/W3C-ED" rel="stylesheet">
+  <meta content="Bikeshed version a035d7dc6, updated Fri Nov 20 03:13:55 2026 +0000" name="generator">
+  <meta content="d9b243e5e9fe1a0c5a629cf3e4bbcb80196966b7" name="revision">
+  <meta content="dark light" name="color-scheme">
+  <link href="https://www.w3.org/StyleSheets/TR/2021/dark.css" media="(prefers-color-scheme: dark)" rel="stylesheet" type="text/css">
+<style>
+/* Bikeshed draws <...> around element links; SVG 2 already puts curly quotes around them. */
+.element-name a[data-link-type=element]::before, .element-name a[data-link-type=element]::after { content: none; }
+/* <{rect}> wraps the link in <code>; without this the element name would get the code size twice (90% of 90%). */
+.element-name > code { font-size: inherit; }
+</style>
+<style>/* Boilerplate: style-autolinks */
+.css.css, .property.property, .descriptor.descriptor {
+    color: var(--a-normal-text);
+    font-size: inherit;
+    font-family: inherit;
+}
+.css::before, .property::before, .descriptor::before {
+    content: "‘";
+}
+.css::after, .property::after, .descriptor::after {
+    content: "’";
+}
+.property, .descriptor {
+    /* Don't wrap property and descriptor names */
+    white-space: nowrap;
+}
+.type { /* CSS value <type> */
+    font-style: italic;
+}
+pre .property::before, pre .property::after {
+    content: "";
+}
+[data-link-type="property"]::before,
+[data-link-type="propdesc"]::before,
+[data-link-type="descriptor"]::before,
+[data-link-type="value"]::before,
+[data-link-type="function"]::before,
+[data-link-type="at-rule"]::before,
+[data-link-type="selector"]::before,
+[data-link-type="maybe"]::before {
+    content: "‘";
+}
+[data-link-type="property"]::after,
+[data-link-type="propdesc"]::after,
+[data-link-type="descriptor"]::after,
+[data-link-type="value"]::after,
+[data-link-type="function"]::after,
+[data-link-type="at-rule"]::after,
+[data-link-type="selector"]::after,
+[data-link-type="maybe"]::after {
+    content: "’";
+}
+
+[data-link-type].production::before,
+[data-link-type].production::after,
+.prod [data-link-type]::before,
+.prod [data-link-type]::after {
+    content: "";
+}
+
+[data-link-type=element],
+[data-link-type=element-attr] {
+    font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace;
+    font-size: .9em;
+}
+[data-link-type=element]::before { content: "<" }
+[data-link-type=element]::after  { content: ">" }
+
+[data-link-type=biblio] {
+    white-space: pre;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --selflink-text: black;
+        --selflink-bg: silver;
+        --selflink-hover-text: white;
+    }
+}
+</style>
+<style>/* Boilerplate: style-colors */
+/* Any --*-text not paired with a --*-bg is assumed to have a transparent bg */
+:root {
+    color-scheme: light dark;
+
+    --text: black;
+    --bg: white;
+
+    --unofficial-watermark: url(https://www.w3.org/StyleSheets/TR/2016/logos/UD-watermark);
+
+    --logo-bg: #1a5e9a;
+    --logo-active-bg: #c00;
+    --logo-text: white;
+
+    --tocnav-normal-text: #707070;
+    --tocnav-normal-bg: var(--bg);
+    --tocnav-hover-text: var(--tocnav-normal-text);
+    --tocnav-hover-bg: #f8f8f8;
+    --tocnav-active-text: #c00;
+    --tocnav-active-bg: var(--tocnav-normal-bg);
+
+    --tocsidebar-text: var(--text);
+    --tocsidebar-bg: #f7f8f9;
+    --tocsidebar-shadow: rgba(0,0,0,.1);
+    --tocsidebar-heading-text: hsla(203,20%,40%,.7);
+
+    --toclink-text: var(--text);
+    --toclink-underline: #3980b5;
+    --toclink-visited-text: var(--toclink-text);
+    --toclink-visited-underline: #054572;
+
+    --heading-text: #005a9c;
+
+    --hr-text: var(--text);
+
+    --algo-border: #def;
+
+    --del-text: red;
+    --del-bg: transparent;
+    --ins-text: #080;
+    --ins-bg: transparent;
+
+    --a-normal-text: #034575;
+    --a-normal-underline: #bbb;
+    --a-visited-text: var(--a-normal-text);
+    --a-visited-underline: #707070;
+    --a-hover-bg: rgba(75%, 75%, 75%, .25);
+    --a-active-text: #c00;
+    --a-active-underline: #c00;
+
+    --blockquote-border: silver;
+    --blockquote-bg: transparent;
+    --blockquote-text: currentcolor;
+
+    --issue-border: #e05252;
+    --issue-bg: #fbe9e9;
+    --issue-text: var(--text);
+    --issueheading-text: #831616;
+
+    --example-border: #e0cb52;
+    --example-bg: #fcfaee;
+    --example-text: var(--text);
+    --exampleheading-text: #574b0f;
+
+    --note-border: #52e052;
+    --note-bg: #e9fbe9;
+    --note-text: var(--text);
+    --noteheading-text: hsl(120, 70%, 30%);
+    --notesummary-underline: silver;
+
+    --assertion-border: #aaa;
+    --assertion-bg: #eee;
+    --assertion-text: black;
+
+    --advisement-border: orange;
+    --advisement-bg: #fec;
+    --advisement-text: var(--text);
+    --advisementheading-text: #b35f00;
+
+    --warning-border: red;
+    --warning-bg: hsla(40,100%,50%,0.95);
+    --warning-text: var(--text);
+
+    --amendment-border: #330099;
+    --amendment-bg: #F5F0FF;
+    --amendment-text: var(--text);
+    --amendmentheading-text: #220066;
+
+    --def-border: #8ccbf2;
+    --def-bg: #def;
+    --def-text: var(--text);
+    --defrow-border: #bbd7e9;
+
+    --datacell-border: silver;
+
+    --indexinfo-text: #707070;
+
+    --indextable-hover-text: black;
+    --indextable-hover-bg: #f7f8f9;
+
+    --outdatedspec-bg: rgba(0, 0, 0, .5);
+    --outdatedspec-text: black;
+    --outdated-bg: maroon;
+    --outdated-text: white;
+    --outdated-shadow: red;
+
+    --editedrec-bg: darkorange;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --text: #ddd;
+        --bg: black;
+
+        --unofficial-watermark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cg fill='%23100808' transform='translate(200 200) rotate(-45) translate(-200 -200)' stroke='%23100808' stroke-width='3'%3E%3Ctext x='50%25' y='220' style='font: bold 70px sans-serif; text-anchor: middle; letter-spacing: 6px;'%3EUNOFFICIAL%3C/text%3E%3Ctext x='50%25' y='305' style='font: bold 70px sans-serif; text-anchor: middle; letter-spacing: 6px;'%3EDRAFT%3C/text%3E%3C/g%3E%3C/svg%3E");
+
+        --logo-bg: #1a5e9a;
+        --logo-active-bg: #c00;
+        --logo-text: white;
+
+        --tocnav-normal-text: #999;
+        --tocnav-normal-bg: var(--bg);
+        --tocnav-hover-text: var(--tocnav-normal-text);
+        --tocnav-hover-bg: #080808;
+        --tocnav-active-text: #f44;
+        --tocnav-active-bg: var(--tocnav-normal-bg);
+
+        --tocsidebar-text: var(--text);
+        --tocsidebar-bg: #080808;
+        --tocsidebar-shadow: rgba(255,255,255,.1);
+        --tocsidebar-heading-text: hsla(203,20%,40%,.7);
+
+        --toclink-text: var(--text);
+        --toclink-underline: #6af;
+        --toclink-visited-text: var(--toclink-text);
+        --toclink-visited-underline: #054572;
+
+        --heading-text: #8af;
+
+        --hr-text: var(--text);
+
+        --algo-border: #456;
+
+        --del-text: #f44;
+        --del-bg: transparent;
+        --ins-text: #4a4;
+        --ins-bg: transparent;
+
+        --a-normal-text: #6af;
+        --a-normal-underline: #555;
+        --a-visited-text: var(--a-normal-text);
+        --a-visited-underline: var(--a-normal-underline);
+        --a-hover-bg: rgba(25%, 25%, 25%, .2);
+        --a-active-text: #f44;
+        --a-active-underline: var(--a-active-text);
+
+        --borderedblock-bg: rgba(255, 255, 255, .05);
+
+        --blockquote-border: silver;
+        --blockquote-bg: var(--borderedblock-bg);
+        --blockquote-text: currentcolor;
+
+        --issue-border: #e05252;
+        --issue-bg: var(--borderedblock-bg);
+        --issue-text: var(--text);
+        --issueheading-text: hsl(0deg, 70%, 70%);
+
+        --example-border: hsl(50deg, 90%, 60%);
+        --example-bg: var(--borderedblock-bg);
+        --example-text: var(--text);
+        --exampleheading-text: hsl(50deg, 70%, 70%);
+
+        --note-border: hsl(120deg, 100%, 35%);
+        --note-bg: var(--borderedblock-bg);
+        --note-text: var(--text);
+        --noteheading-text: hsl(120, 70%, 70%);
+        --notesummary-underline: silver;
+
+        --assertion-border: #444;
+        --assertion-bg: var(--borderedblock-bg);
+        --assertion-text: var(--text);
+
+        --advisement-border: orange;
+        --advisement-bg: #222218;
+        --advisement-text: var(--text);
+        --advisementheading-text: #f84;
+
+        --warning-border: red;
+        --warning-bg: hsla(40,100%,20%,0.95);
+        --warning-text: var(--text);
+
+        --amendment-border: #330099;
+        --amendment-bg: #080010;
+        --amendment-text: var(--text);
+        --amendmentheading-text: #cc00ff;
+
+        --def-border: #8ccbf2;
+        --def-bg: #080818;
+        --def-text: var(--text);
+        --defrow-border: #136;
+
+        --datacell-border: silver;
+
+        --indexinfo-text: #aaa;
+
+        --indextable-hover-text: var(--text);
+        --indextable-hover-bg: #181818;
+
+        --outdatedspec-bg: rgba(255, 255, 255, .5);
+        --outdatedspec-text: black;
+        --outdated-bg: maroon;
+        --outdated-text: white;
+        --outdated-shadow: red;
+
+        --editedrec-bg: darkorange;
+    }
+    /* In case a transparent-bg image doesn't expect to be on a dark bg,
+       which is quite common in practice... */
+    img { background: white; }
+}
+</style>
+<style>/* Boilerplate: style-counters */
+body {
+    counter-reset: example figure issue table;
+}
+.issue {
+    counter-increment: issue;
+}
+.issue:not(.no-marker)::before {
+    content: "Issue " counter(issue);
+}
+
+.example {
+    counter-increment: example;
+}
+.example:not(.no-marker)::before {
+    content: "Example " counter(example);
+}
+.invalid.example:not(.no-marker)::before,
+.illegal.example:not(.no-marker)::before {
+    content: "Invalid Example " counter(example);
+}
+
+figcaption {
+    counter-increment: figure;
+}
+figcaption:not(.no-marker)::before {
+    content: "Figure " counter(figure) " ";
+}
+
+figure.table figcaption {
+    counter-increment: table;
+}
+figure.table figcaption:not(.no-marker)::before {
+    content: "Table " counter(table) " ";
+}
+</style>
+<style>/* Boilerplate: style-dfn-panel */
+:root {
+    --dfnpanel-bg: #ddd;
+    --dfnpanel-text: var(--text);
+    --dfnpanel-target-bg: #ffc;
+    --dfnpanel-target-outline: orange;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --dfnpanel-bg: #222;
+        --dfnpanel-text: var(--text);
+        --dfnpanel-target-bg: #333;
+        --dfnpanel-target-outline: silver;
+    }
+}
+.dfn-panel {
+    position: absolute;
+    z-index: 35;
+    width: 20em;
+    width: 300px;
+    height: auto;
+    max-height: 500px;
+    overflow: auto;
+    margin: 0;
+    padding: 0.5em 0.75em;
+    font: small Helvetica Neue, sans-serif, Droid Sans Fallback;
+    background: var(--dfnpanel-bg);
+    color: var(--dfnpanel-text);
+    border: outset 0.2em;
+    white-space: normal; /* in case it's moved into a pre */
+    inset: auto;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+}
+.dfn-panel * { margin: 0; padding: 0; text-indent: 0; }
+.dfn-panel > b { display: block; }
+.dfn-panel a { color: var(--dfnpanel-text); }
+.dfn-panel a:not(:hover) { text-decoration: none !important; border-bottom: none !important; }
+.dfn-panel a:focus {
+    outline: 5px auto Highlight;
+    outline: 5px auto -webkit-focus-ring-color;
+}
+.dfn-panel > b + b { margin-top: 0.25em; }
+.dfn-panel ul { padding: 0 0 0 1em; list-style: none; }
+.dfn-panel li a {
+    max-width: calc(300px - 1.5em - 1em);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dfn-panel.activated {
+    display: inline-block;
+    position: fixed;
+    position-area: none;
+    top: auto;
+    right: auto;
+    left: 8px;
+    bottom: 2em;
+    margin: 0 auto;
+    max-width: calc(100vw - 1.5em - .4em - .5em);
+    max-height: 30vh;
+    transition: left 1s ease-out, bottom 1s ease-out;
+}
+
+.dfn-panel .link-item:hover {
+    text-decoration: underline;
+}
+.dfn-panel .link-item .copy-icon {
+    opacity: 0;
+}
+.dfn-panel .link-item:hover .copy-icon,
+.dfn-panel .link-item .copy-icon:focus {
+    opacity: 1;
+}
+
+.dfn-panel .copy-icon {
+    display: inline-block;
+    margin-right: 0.5em;
+    width: 0.85em;
+    height: 1em;
+    border-radius: 3px;
+    background-color: #ccc;
+    cursor: pointer;
+}
+
+.dfn-panel .copy-icon .icon {
+    width: 100%;
+    height: 100%;
+    background-color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+.dfn-panel .copy-icon .icon::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 1px solid black;
+    background-color: #ccc;
+    opacity: 0.25;
+    transform: translate(3px, -3px);
+}
+
+.dfn-panel .copy-icon:active .icon::before {
+    opacity: 1;
+}
+
+.dfn-paneled { cursor: help; }
+.dfn-paneled > .dfn-panelbutton { all: unset; }
+
+.highlighted {
+    animation: target-fade 3s;
+}
+
+@keyframes target-fade {
+    from {
+        background-color: var(--dfnpanel-target-bg);
+        outline: 5px solid var(--dfnpanel-target-outline);
+    }
+    to {
+        color: var(--a-normal-text);
+        background-color: transparent;
+        outline: transparent;
+    }
+}
+</style>
+<style>/* Boilerplate: style-idl-highlighting */
+pre.idl.highlight {
+    background: var(--borderedblock-bg, var(--def-bg));
+}
+</style>
+<style>/* Boilerplate: style-issues */
+a[href].issue-return {
+    float: right;
+    float: inline-end;
+    color: var(--issueheading-text);
+    font-weight: bold;
+    text-decoration: none;
+}
+</style>
+<style>/* Boilerplate: style-md-lists */
+/* This is a weird hack for me not yet following the commonmark spec
+   regarding paragraph and lists. */
+[data-md] > :first-child {
+    margin-top: 0;
+}
+[data-md] > :last-child {
+    margin-bottom: 0;
+}
+</style>
+<style>/* Boilerplate: style-ref-hints */
+:root {
+    --ref-hint-bg: #ddd;
+    --ref-hint-text: var(--text);
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --ref-hint-bg: #222;
+        --ref-hint-text: var(--text);
+    }
+}
+
+.ref-hint {
+    display: inline-block;
+    position: absolute;
+    z-index: 35;
+    width: 20em;
+    width: 300px;
+    height: auto;
+    max-height: 500px;
+    overflow: auto;
+    padding: 0.5em 0.5em;
+    font: small Helvetica Neue, sans-serif, Droid Sans Fallback;
+    background: var(--ref-hint-bg);
+    color: var(--ref-hint-text);
+    border: outset 0.2em;
+    white-space: normal; /* in case it's moved into a pre */
+}
+
+.ref-hint * { margin: 0; padding: 0; text-indent: 0; }
+
+.ref-hint ul { padding: 0 0 0 1em; list-style: none; }
+</style>
+<style>/* Boilerplate: style-selflinks */
+:root {
+    --selflink-text: white;
+    --selflink-bg: gray;
+    --selflink-hover-text: black;
+}
+.heading, .issue, .note, .example, li, dt {
+    position: relative;
+}
+a.self-link {
+    position: absolute;
+    top: 0;
+    left: calc(-1 * (3.5rem - 26px));
+    width: calc(3.5rem - 26px);
+    height: 2em;
+    text-align: center;
+    border: none;
+    transition: opacity .2s;
+    opacity: .5;
+}
+a.self-link:hover {
+    opacity: 1;
+}
+.heading > a.self-link {
+    font-size: 83%;
+}
+.example > a.self-link,
+.note > a.self-link,
+.issue > a.self-link {
+    /* These blocks are overflow:auto, so positioning outside
+       doesn't work. */
+    left: auto;
+    right: 0;
+}
+li > a.self-link {
+    left: calc(-1 * (3.5rem - 26px) - 2em);
+}
+dfn > a.self-link {
+    top: auto;
+    left: auto;
+    opacity: 0;
+    width: 1.5em;
+    height: 1.5em;
+    background: var(--selflink-bg);
+    color: var(--selflink-text);
+    font-style: normal;
+    transition: opacity .2s, background-color .2s, color .2s;
+}
+dfn:hover > a.self-link {
+    opacity: 1;
+}
+dfn > a.self-link:hover {
+    color: var(--selflink-hover-text);
+}
+
+a.self-link::before            { content: "¶"; }
+.heading > a.self-link::before { content: "§"; }
+dfn > a.self-link::before      { content: "#"; }
+</style>
+<style>/* Boilerplate: style-syntax-theme-monokai */
+/* Reference: VS Code Monokai (MIT; Monokai by Wimer Hazenberg) — https://github.com/microsoft/vscode/blob/main/extensions/theme-monokai/themes/monokai-color-theme.json */
+:root {
+  --syntax-background: light-dark(#ffffff, #272822);
+  --syntax-foreground: light-dark(#272822, #f8f8f2);
+  --syntax-comment: light-dark(#75715e, #75715e);
+  --syntax-keyword: light-dark(#c6004f, #f92672);
+  --syntax-operator: light-dark(#c6004f, #f92672);
+  --syntax-string: light-dark(#8a7b00, #e6db74);
+  --syntax-constant: light-dark(#7040b0, #ae81ff);
+  --syntax-function: light-dark(#668900, #a6e22e);
+  --syntax-type: light-dark(#007f87, #66d9ef);
+  --syntax-variable: light-dark(#272822, #f8f8f2);
+  --syntax-property: light-dark(#668900, #a6e22e);
+  --syntax-tag: light-dark(#c6004f, #f92672);
+  --syntax-selector: light-dark(#668900, #a6e22e);
+  --syntax-inserted: light-dark(#8a7b00, #e6db74);
+  --syntax-deleted: light-dark(#c6004f, #f92672);
+
+  color-scheme: light dark;
+}
+
+pre[highlight], pre.highlight {
+  background-color: var(--syntax-background);
+  color: var(--syntax-foreground);
+}
+
+::highlight(comment),
+::highlight(quote) { color: var(--syntax-comment); }
+
+::highlight(keyword),
+::highlight(storage),
+::highlight(at-rule),
+::highlight(doctype),
+::highlight(important),
+::highlight(section) { color: var(--syntax-keyword); }
+
+::highlight(operator),
+::highlight(punctuation) { color: var(--syntax-operator); }
+
+::highlight(string),
+::highlight(regexp),
+::highlight(attribute-value),
+::highlight(link),
+::highlight(raw) { color: var(--syntax-string); }
+
+::highlight(numeric),
+::highlight(boolean),
+::highlight(constant),
+::highlight(symbol),
+::highlight(character-entity),
+::highlight(anchor),
+::highlight(entity) { color: var(--syntax-constant); }
+
+::highlight(function),
+::highlight(decorator),
+::highlight(animation) { color: var(--syntax-function); }
+
+::highlight(type),
+::highlight(support) { color: var(--syntax-type); }
+
+::highlight(variable),
+::highlight(interpolation) { color: var(--syntax-variable); }
+
+::highlight(property),
+::highlight(key),
+::highlight(attribute-name) { color: var(--syntax-property); }
+
+::highlight(tag) { color: var(--syntax-tag); }
+
+::highlight(selector) { color: var(--syntax-selector); }
+
+::highlight(inserted) { color: var(--syntax-inserted); }
+
+::highlight(deleted) { color: var(--syntax-deleted); }
+</style>
+ </head>
+<body class="chapter-implnote">
+<h1><span class="bs-old-id" id="chapter-implnote"></span>Appendix B: Implementation Notes</h1><nav id="toc"><div class="header"><a href="./">Overview</a> · <a href="idl.html">Previous</a> · <a href="access.html">Next</a> · <a href="eltindex.html">Elements</a> · <a href="attindex.html">Attributes</a> · <a href="propidx.html">Properties</a></div><h2 id="Contents" class="contents">Contents</h2><ol class="toc appendix-toc"><li><ol class="toc appendix-toc"><li><a href="implnote.html#Introduction"><span class="secno">B.1.</span> Introduction</a></li><li><a href="implnote.html#ArcImplementationNotes"><span class="secno">B.2.</span> Elliptical arc parameter conversion</a><ol class="toc appendix-toc"><li><a href="implnote.html#ArcSyntax"><span class="secno">B.2.1.</span> Elliptical arc endpoint syntax</a></li><li><a href="implnote.html#ArcParameterizationAlternatives"><span class="secno">B.2.2.</span> Parameterization alternatives</a></li><li><a href="implnote.html#ArcConversionCenterToEndpoint"><span class="secno">B.2.3.</span> Conversion from center to endpoint parameterization</a></li><li><a href="implnote.html#ArcConversionEndpointToCenter"><span class="secno">B.2.4.</span> Conversion from endpoint to center parameterization</a></li><li><a href="implnote.html#ArcCorrectionOutOfRangeRadii"><span class="secno">B.2.5.</span> Correction of out-of-range radii</a></li></ol></li><li><a href="implnote.html#NumericPrecisionImplementationNotes"><span class="secno">B.3.</span> Notes on generating high-precision geometry</a></li></ol></li></ol></nav>
+<main>
+
+   <h2 class="heading settled" data-multipage-id="Introduction" id="Introduction"><span class="bs-old-id" id="implnote-Introduction"></span><span class="secno">B.1. </span><span class="content">Introduction</span><a class="self-link" href="#Introduction"></a></h2>
+   <p>The following notes describe algorithms and other strategies
+which can be used by software developers when converting content
+to and from the formats required by features in the SVG language.</p>
+   <h2 class="heading settled" id="ArcImplementationNotes"><span class="secno">B.2. </span><span class="bs-old-id" id="implnote-ArcImplementationNotes"></span><span class="content">Elliptical arc parameter conversion</span><a class="self-link" href="#ArcImplementationNotes"></a></h2>
+   <p>
+To be consistent with other path segment notation,
+arcs in SVG paths are defined in terms of start and end points on the curve.
+</p>
+   <p>
+This parameterization of elliptical arcs will be referred to
+as <em>endpoint parameterization</em>. One of the
+advantages of endpoint parameterization is that it permits a
+consistent path syntax in which all path commands end in the
+coordinates of the new "current point".
+</p>
+   <p>
+However, this is not the only way of describing arc geometry
+used in software or mathematics.
+This section describes the alternative center parameterization,
+and how to convert it from and to SVG’s endpoint parameterization.
+</p>
+   <div class="math">
+    <h3 class="heading settled" id="ArcSyntax"><span class="secno">B.2.1. </span><span class="bs-old-id" id="implnote-ArcSyntax"></span><span class="content">Elliptical arc endpoint syntax</span><a class="self-link" href="#ArcSyntax"></a></h3>
+    <p>An elliptical arc, as represented in the SVG path command,
+is described by the following parameters in order:</p>
+    <p>(<var>x</var><sub>1</sub>, <var>y</var><sub>1</sub>) are the absolute coordinates of the
+current point on the path, obtained from the last two
+parameters of the previous path command.</p>
+    <p><var>r<sub>x</sub></var>
+and <var>r<sub>y</sub></var>
+are the radii of the ellipse (also known as its semi-major and
+semi-minor axes).</p>
+    <p><var>φ</var> is the angle from the x-axis of the current coordinate
+system to the x-axis of the ellipse.</p>
+    <p><var>f<sub>A</sub></var> is
+the large arc flag, and is 0
+if an arc spanning less than or equal to 180 degrees is chosen, or 1
+if an arc spanning greater than 180 degrees is chosen.</p>
+    <p><var>f<sub>S</sub></var> is
+the sweep flag, and is 0 if
+the line joining center to arc sweeps through decreasing
+angles, or 1 if it sweeps
+through increasing angles.</p>
+    <p>(<var>x</var><sub>2</sub>, <var>y</var><sub>2</sub>) are the absolute coordinates of the
+final point of the arc.</p>
+    <h3 class="heading settled" id="ArcParameterizationAlternatives"><span class="secno">B.2.2. </span><span class="bs-old-id" id="implnote-ArcParameterizationAlternatives"></span><span class="content">Parameterization alternatives</span><a class="self-link" href="#ArcParameterizationAlternatives"></a></h3>
+    <p>An arbitrary point (<var>x</var>, <var>y</var>) on the elliptical
+arc can be described by the 2-dimensional matrix equation:</p>
+    
+
+(eq. 3.1)
+
+    <div aria-describedby="math-arbitrary-point-on-elliptical-arc" role="math">
+     
+  <math display="block">
+    <mrow>
+      <mo>(</mo>
+      <mtable>
+        <mtr><mtd><mi>x</mi></mtd></mtr>
+        <mtr><mtd><mi>y</mi></mtd></mtr>
+      </mtable>
+      <mo>)</mo>
+      <mo>=</mo>
+      <mo>(</mo>
+      <mtable>
+        <mtr>
+          <mtd><mrow><mi>cos</mi><mo>⁡</mo><mi>φ</mi></mrow></mtd>
+          <mtd><mrow><mo>-</mo><mi>sin</mi><mo>⁡</mo><mi>φ</mi></mrow></mtd>
+        </mtr>
+        <mtr>
+          <mtd><mrow><mi>sin</mi><mo>⁡</mo><mi>φ</mi></mrow></mtd>
+          <mtd><mrow><mi>cos</mi><mo>⁡</mo><mi>φ</mi></mrow></mtd>
+        </mtr>
+      </mtable>
+      <mo>)</mo>
+      <mo>·</mo>
+      <mo>(</mo>
+      <mtable>
+        <mtr>
+          <mtd><mrow><msub><mi>r</mi><mi>x</mi></msub><mo>⁢</mo><mi>cos</mi><mo>⁡</mo><mi>θ</mi></mrow></mtd>
+        </mtr>
+        <mtr>
+          <mtd><mrow><msub><mi>r</mi><mi>y</mi></msub><mo>⁢</mo><mi>sin</mi><mo>⁡</mo><mi>θ</mi></mrow></mtd>
+        </mtr>
+      </mtable>
+      <mo>)</mo>
+      <mo>+</mo>
+      <mo>(</mo>
+      <mtable>
+        <mtr><mtd><msub><mi>c</mi><mi>x</mi></msub></mtd></mtr>
+        <mtr><mtd><msub><mi>c</mi><mi>y</mi></msub></mtd></mtr>
+      </mtable>
+      <mo>)</mo>
+    </mrow>
+  </math>
+  
+<pre id="math-arbitrary-point-on-elliptical-arc"><span class="bs-old-id" id="implnote-math-arbitrary-point-on-elliptical-arc"></span>
+    x = rx*cos(θ)*cos(φ) - ry*sin(θ)*sin(φ) + cx
+    y = rx*cos(θ)*sin(φ) + ry*sin(θ)*cos(φ) + cy
+</pre>
+    </div>
+    <p>(<var>c<sub>x</sub></var>, <var>c<sub>y</sub></var>) are
+the coordinates of the center of the ellipse.</p>
+    <p><var>r<sub>x</sub></var> and <var>r<sub>y</sub></var>
+are the radii of the ellipse (also known as its semi-major and
+semi-minor axes).</p>
+    <div class="ready-for-wider-review">
+     <p><var>φ</var> is the angle from the
+x-axis of the current coordinate system to the x-axis of the
+ellipse.</p>
+     <p><var>θ</var> is the angle around the arc that the point
+(<var>x</var>, <var>y</var>) lies at, and ranges from:</p>
+     <ul>
+      <li><var>θ</var><sub>1</sub> which is
+  the start angle of the elliptical arc prior to the stretch and
+  rotate operations.
+      <li><var>θ</var><sub>2</sub> which is
+  the end angle of the elliptical arc prior to the stretch and
+  rotate operations.
+      <li>Δ<var>θ</var> which is the difference between these
+  two angles.
+     </ul>
+    </div>
+    <p>If one thinks of an ellipse as a circle that has been
+stretched and then rotated, then <var>θ</var><sub>1</sub>,
+<var>θ</var><sub>2</sub> and Δ<var>θ</var>
+are the start angle, end angle and sweep angle, respectively
+of the arc prior to the stretch and rotate operations.
+This leads to an alternate parameterization which is common
+among graphics APIs, which will be referred to as <em>center
+parameterization</em>. In the next sections, formulas are
+given for mapping in both directions between center
+parameterization and endpoint parameterization.</p>
+    <h3 class="heading settled" id="ArcConversionCenterToEndpoint"><span class="secno">B.2.3. </span><span class="bs-old-id" id="implnote-ArcConversionCenterToEndpoint"></span><span class="content">Conversion from center to endpoint parameterization</span><a class="self-link" href="#ArcConversionCenterToEndpoint"></a></h3>
+    <p>Given the following variables:</p>
+    <p class="indented separated">
+  <var>c<sub>x</sub></var>
+  <var>c<sub>y</sub></var>
+  <var>r<sub>x</sub></var>
+  <var>r<sub>y</sub></var>
+  <var>φ</var>
+  <var>θ</var><sub>1</sub>
+  Δ<var>θ</var>
+</p>
+    <p>the task is to find:</p>
+    <p class="indented separated">
+  <var>x</var><sub>1</sub>
+  <var>y</var><sub>1</sub>
+  <var>x</var><sub>2</sub>
+  <var>y</var><sub>2</sub>
+  <var>f<sub>A</sub></var>
+  <var>f<sub>S</sub></var>
+</p>
+    <p>This can be achieved using the following formulas:</p>
+    <table style="width: 90%">
+     <tbody>
+      <tr>
+       <td>
+        <div role="math">
+<math display="block">
+  <mrow>
+      <mfenced close=")" open="(">
+          <mtable rowalign="center">
+              <mtr>
+                <mtd>
+                  <msub>
+                      <mi>x</mi>
+                      <mi>1</mi>
+                    </msub>
+                </mtd>
+              </mtr>
+              <mtr>
+                <mtd>
+                    <msub>
+                      <mi>y</mi>
+                      <mi>1</mi>
+                    </msub>
+                </mtd>
+              </mtr>
+            </mtable>
+        </mfenced>
+    <mo>=</mo>
+    <mfenced close=")" open="(">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <mrow>
+              <mn>cos</mn>
+              <mi mathvariant="italic">φ</mi>
+            </mrow>
+          </mtd>
+          <mtd>
+            <mrow>
+              <mo lspace="2px" rspace="2px">-</mo>
+              <mn>sin</mn>
+              <mi mathvariant="italic">φ</mi>
+            </mrow>
+          </mtd>
+        </mtr>
+        <mtr>
+          <mtd>
+            <mrow>
+              <mn>sin</mn>
+              <mi mathvariant="italic">φ</mi>
+            </mrow>
+          </mtd>
+          <mtd>
+            <mrow>
+              <mn>cos</mn>
+              <mi mathvariant="italic">φ</mi>
+            </mrow>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+    <mo lspace="2px" rspace="2px">⋅</mo>
+    <mfenced close=")" open="(">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <mrow>
+              <msub>
+                <mi>r</mi>
+                <mi>x</mi>
+              </msub>
+              <mi> </mi>
+              <mn>cos</mn>
+              <msub>
+                <mi mathvariant="italic">θ</mi>
+                <mi mathvariant="italic">1</mi>
+              </msub>
+            </mrow>
+          </mtd>
+        </mtr>
+        <mtr>
+          <mtd>
+            <mrow>
+              <msub>
+                <mi>r</mi>
+                <mi>y</mi>
+              </msub>
+              <mi> </mi>
+              <mn>sin</mn>
+              <msub>
+                <mi mathvariant="italic">θ</mi>
+                <mi mathvariant="italic">1</mi>
+              </msub>
+            </mrow>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+    <mo lspace="2px" rspace="2px">+</mo>
+      <mfenced close=")" open="(">
+          <mtable rowalign="center">
+              <mtr>
+                <mtd>
+                  <msub>
+                      <mi>c</mi>
+                      <mi>x</mi>
+                    </msub>
+                </mtd>
+              </mtr>
+              <mtr>
+                <mtd>
+                    <msub>
+                      <mi>c</mi>
+                      <mi>y</mi>
+                    </msub>
+                </mtd>
+              </mtr>
+            </mtable>
+        </mfenced>
+  </mrow>
+</math>
+</div>
+       <td style="text-align: right">(eq. 4.1)
+      <tr>
+       <td>
+        <div role="math">
+<math display="block">
+  <mrow>
+    <mfenced close=")" open="(">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <msub>
+              <mi>x</mi>
+              <mi mathvariant="italic">2</mi>
+            </msub>
+          </mtd>
+        </mtr>
+        <mtr>
+          <mtd>
+            <msub>
+              <mi>y</mi>
+              <mi mathvariant="italic">2</mi>
+            </msub>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+    <mo>=</mo>
+    <mfenced close=")" open="(">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <mrow>
+              <mn>cos</mn>
+              <mi fontfamily="Lucida Sans Unicode" mathvariant="italic">φ</mi>
+            </mrow>
+          </mtd>
+          <mtd>
+            <mrow>
+              <mo lspace="2px" rspace="2px">-</mo>
+              <mn>sin</mn>
+              <mi fontfamily="Lucida Sans Unicode" mathvariant="italic">φ</mi>
+            </mrow>
+          </mtd>
+        </mtr>
+        <mtr>
+          <mtd>
+            <mrow>
+              <mn>sin</mn>
+              <mi fontfamily="Lucida Sans Unicode" mathvariant="italic">φ</mi>
+            </mrow>
+          </mtd>
+          <mtd>
+            <mrow>
+              <mn>cos</mn>
+              <mi fontfamily="Lucida Sans Unicode" mathvariant="italic">φ</mi>
+            </mrow>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+    <mo lspace="2px" rspace="2px">⋅</mo>
+    <mfenced close=")" open="(">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <mrow>
+              <msub>
+                <mi>r</mi>
+                <mi>x</mi>
+              </msub>
+              <mi> </mi>
+              <mn>cos</mn>
+              <mfenced close=")" open="(">
+                <mrow>
+                  <msub>
+                    <mi fontfamily="Lucida Sans Unicode" mathvariant="italic">θ</mi>
+                    <mi mathvariant="italic">1</mi>
+                  </msub>
+                  <mo lspace="2px" rspace="2px">+</mo>
+                  <mi fontfamily="Lucida Sans Unicode" mathvariant="italic">Δ</mi>
+                  <mi fontfamily="Lucida Sans Unicode" mathvariant="italic">θ</mi>
+                </mrow>
+              </mfenced>
+            </mrow>
+          </mtd>
+        </mtr>
+        <mtr>
+          <mtd>
+            <mrow>
+              <msub>
+                <mi>r</mi>
+                <mi>y</mi>
+              </msub>
+              <mi> </mi>
+              <mn>sin</mn>
+              <mfenced close=")" open="(">
+                <mrow>
+                  <msub>
+                    <mi fontfamily="Lucida Sans Unicode" mathvariant="italic">θ</mi>
+                    <mi mathvariant="italic">1</mi>
+                  </msub>
+                  <mo lspace="2px" rspace="2px">+</mo>
+                  <mi fontfamily="Lucida Sans Unicode" mathvariant="italic">Δ</mi>
+                  <mi fontfamily="Lucida Sans Unicode" mathvariant="italic">θ</mi>
+                </mrow>
+              </mfenced>
+            </mrow>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+    <mo lspace="2px" rspace="2px">+</mo>
+    <mfenced close=")" open="(">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <msub>
+              <mi>c</mi>
+              <mi>x</mi>
+            </msub>
+          </mtd>
+        </mtr>
+        <mtr>
+          <mtd>
+            <msub>
+              <mi>c</mi>
+              <mi>y</mi>
+            </msub>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+  </mrow>
+</math>
+</div>
+       <td style="text-align: right">(eq. 4.2)
+      <tr>
+       <td>
+        <div role="math">
+<math display="block">
+  <mrow>
+    <msub>
+      <mi>f</mi>
+      <mi>A</mi>
+    </msub>
+    <mo>=</mo>
+    <mfenced close open="{">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <mrow>
+              <mn>1</mn>
+              <mi mathvariant="italic"> </mi>
+              <mi mathvariant="italic"> </mi>
+              <mtext>if</mtext>
+              <mi mathvariant="italic"> </mi>
+              <mi mathvariant="italic"> </mi>
+              <mfenced close="|" open="|">
+                <mrow>
+                  <mi>Δ</mi>
+                  <mi mathvariant="italic">θ</mi>
+                </mrow>
+              </mfenced>
+              <mo mathvariant="italic">></mo>
+              <mn>180</mn>
+              <mi mathvariant="normal">°</mi>
+            </mrow>
+          </mtd>
+        </mtr>
+        <mtr>
+          <mtd>
+            <mrow>
+              <mtext>0</mtext>
+              <mi mathvariant="italic"> </mi>
+              <mi mathvariant="italic"> </mi>
+              <mtext>if</mtext>
+              <mi mathvariant="italic"> </mi>
+              <mi mathvariant="italic"> </mi>
+              <mfenced close="|" open="|">
+                <mrow>
+                  <mi>Δ</mi>
+                  <mi mathvariant="italic">θ</mi>
+                </mrow>
+              </mfenced>
+              <mo lspace="3px" rspace="3px">≤</mo>
+              <mn>180</mn>
+              <mi mathvariant="normal">°</mi>
+            </mrow>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+  </mrow>
+</math>
+</div>
+       <td style="text-align: right">(eq. 4.3)
+      <tr>
+       <td>
+        <div role="math">
+<math display="block">
+  <mrow>
+    <msub>
+      <mi>f</mi>
+      <mi>S</mi>
+    </msub>
+    <mo>=</mo>
+    <mfenced close open="{">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <mrow>
+              <mn>1</mn>
+              <mi mathvariant="italic">  </mi>
+              <mtext>if</mtext>
+              <mi mathvariant="italic">  </mi>
+              <mi>Δ</mi>
+              <mi mathvariant="italic">θ</mi>
+              <mn> </mn>
+              <mo lspace="0px" rspace="0px">></mo>
+              <mtext> </mtext>
+              <mn>0</mn>
+              <mi mathvariant="normal">°</mi>
+            </mrow>
+          </mtd>
+        </mtr>
+        <mtr>
+          <mtd>
+            <mrow>
+              <mtext>0</mtext>
+              <mi mathvariant="italic">  </mi>
+              <mtext>if</mtext>
+              <mi mathvariant="italic">  </mi>
+              <mi>Δ</mi>
+              <mi mathvariant="italic">θ</mi>
+              <mn> </mn>
+              <mo lspace="0px" rspace="0px">&lt;</mo>
+              <mtext> </mtext>
+              <mn>0</mn>
+              <mi mathvariant="normal">°</mi>
+            </mrow>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+  </mrow>
+</math>
+</div>
+       <td style="text-align: right">(eq. 4.4)
+    </table>
+    <h3 class="heading settled" id="ArcConversionEndpointToCenter"><span class="secno">B.2.4. </span><span class="bs-old-id" id="implnote-ArcConversionEndpointToCenter"></span><span class="content">Conversion from endpoint to center parameterization</span><a class="self-link" href="#ArcConversionEndpointToCenter"></a></h3>
+    <p>Given the following variables:</p>
+    <p class="indented separated">
+  <var>x</var><sub>1</sub>
+  <var>y</var><sub>1</sub>
+  <var>x</var><sub>2</sub>
+  <var>y</var><sub>2</sub>
+  <var>f<sub>A</sub></var>
+  <var>f<sub>S</sub></var>
+  <var>r<sub>x</sub></var>
+  <var>r<sub>y</sub></var>
+  <var>φ</var>
+</p>
+    <p>the task is to find:</p>
+    <p class="indented separated">
+  <var>c<sub>x</sub></var>
+  <var>c<sub>y</sub></var>
+  <var>θ</var><sub>1</sub>
+  Δ<var>θ</var>
+</p>
+    <p>The equations simplify after a translation which
+places the origin at the midpoint of the line joining
+(<var>x</var><sub>1</sub>, <var>y</var><sub>1</sub>) to
+(<var>x</var><sub>2</sub>, <var>y</var><sub>2</sub>), followed by
+a rotation to line up the coordinate axes with the axes of the ellipse.
+All transformed coordinates will be written with primes. They are
+computed as intermediate values on the way toward finding the required
+center parameterization variables. This procedure consists of the
+following steps:</p>
+    <ul>
+     <li>
+      <p><em>Step 1: Compute</em> (<var>x</var><sub>1</sub>′, <var>y</var><sub>1</sub>′)</p>
+      <table style="width: 90%">
+       <tbody>
+        <tr>
+         <td>
+          <div role="math">
+<math display="block">
+  <mrow>
+    <mfenced close=")" open="(">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <msup>
+              <msub>
+                <mi>x</mi>
+                <mi mathvariant="italic">1</mi>
+              </msub>
+              <mo fontfamily="Lucida Sans Unicode" mathvariant="italic">′</mo>
+            </msup>
+         </mtd>
+        </mtr>
+        <mtr>
+          <mtd>
+            <msup>
+              <msub>
+                <mi>y</mi>
+                <mi mathvariant="italic">1</mi>
+             </msub>
+              <mo fontfamily="Lucida Sans Unicode" mathvariant="italic">′</mo>
+            </msup>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+    <mo>=</mo>
+    <mfenced close=")" open="(">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <mrow>
+              <mn>cos</mn>
+              <mi mathvariant="italic">φ</mi>
+            </mrow>
+          </mtd>
+          <mtd>
+            <mrow>
+              <mn>sin</mn>
+              <mi mathvariant="italic">φ</mi>
+            </mrow>
+          </mtd>
+        </mtr>
+        <mtr>
+          <mtd>
+            <mrow>
+              <mo>-</mo>
+              <mn>sin</mn>
+              <mi mathvariant="italic">φ</mi>
+            </mrow>
+          </mtd>
+          <mtd>
+            <mrow>
+              <mn>cos</mn>
+              <mi mathvariant="italic">φ</mi>
+            </mrow>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+    <mo lspace="2px" rspace="2px">⋅</mo>
+    <mfenced close=")" open="(">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <mfrac>
+              <mrow>
+                <msub>
+                  <mi>x</mi>
+                  <mi mathvariant="italic">1</mi>
+                </msub>
+                <mo mathvariant="italic">-</mo>
+                <msub>
+                  <mi>x</mi>
+                  <mi mathvariant="italic">2</mi>
+                </msub>
+              </mrow>
+              <mi mathvariant="italic">2</mi>
+            </mfrac>
+          </mtd>
+        </mtr>
+        <mtr>
+          <mtd>
+            <mfrac>
+              <mrow>
+                <msub>
+                  <mi>y</mi>
+                  <mi mathvariant="italic">1</mi>
+                </msub>
+                <mo mathvariant="italic">-</mo>
+                <msub>
+                  <mi>y</mi>
+                  <mi mathvariant="italic">2</mi>
+                </msub>
+              </mrow>
+              <mi mathvariant="italic">2</mi>
+            </mfrac>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+  </mrow>
+</math>
+</div>
+         <td style="text-align: right">(eq. 5.1)
+      </table>
+     <li>
+      <p><em>Step 2: Compute</em> (<var>c<sub>x</sub></var>′, <var>c<sub>y</sub></var>′)</p>
+      <table style="width: 90%">
+       <tbody>
+        <tr>
+         <td>
+          <div role="math">
+<math display="block">
+  <mrow>
+    <mfenced close=")" open="(">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <msup>
+              <msub>
+                <mi>c</mi>
+                <mi>x</mi>
+              </msub>
+              <mo>′</mo>
+            </msup>
+          </mtd>
+        </mtr>
+        <mtr>
+          <mtd>
+            <msup>
+              <msub>
+                <mi>c</mi>
+                <mi>y</mi>
+              </msub>
+              <mo>′</mo>
+            </msup>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+    <mo>=</mo>
+    <mo lspace="2px" rspace="2px">±</mo>
+    <msqrt>
+        <mfrac>
+          <mrow>
+            <msup>
+              <msub>
+                <mi>r</mi>
+                <mi>x</mi>
+              </msub>
+              <mn>2</mn>
+            </msup>
+            <mtext> </mtext>
+            <msup>
+              <msub>
+                <mi>r</mi>
+                <mi>y</mi>
+              </msub>
+              <mn>2</mn>
+            </msup>
+            <mo>-</mo>
+            <msup>
+              <msub>
+                <mi>r</mi>
+                <mi>x</mi>
+              </msub>
+              <mn>2</mn>
+            </msup>
+            <msup>
+              <mfenced close=")" open="(">
+                <msup>
+                  <msub>
+                    <mi>y</mi>
+                    <mn>1</mn>
+                  </msub>
+                  <mo>′</mo>
+                </msup>
+              </mfenced>
+              <mn>2</mn>
+            </msup>
+            <mo>-</mo>
+            <msup>
+              <msub>
+                <mi>r</mi>
+                <mi>y</mi>
+              </msub>
+              <mn>2</mn>
+            </msup>
+            <msup>
+              <mfenced close=")" open="(">
+                <msup>
+                  <msub>
+                    <mi>x</mi>
+                    <mn>1</mn>
+                  </msub>
+                  <mo>′</mo>
+                </msup>
+              </mfenced>
+              <mn>2</mn>
+            </msup>
+          </mrow>
+          <mrow>
+            <msup>
+              <msub>
+                <mi>r</mi>
+                <mi>x</mi>
+              </msub>
+              <mn>2</mn>
+            </msup>
+            <msup>
+              <mfenced close=")" open="(">
+                <msup>
+                  <msub>
+                    <mi>y</mi>
+                    <mn>1</mn>
+                  </msub>
+                  <mo>′</mo>
+                </msup>
+              </mfenced>
+              <mn>2</mn>
+            </msup>
+            <mo>+</mo>
+            <msup>
+              <msub>
+                <mi>r</mi>
+                <mi>y</mi>
+              </msub>
+              <mn>2</mn>
+            </msup>
+            <msup>
+              <mfenced close=")" open="(">
+                <msup>
+                  <msub>
+                    <mi>x</mi>
+                    <mn>1</mn>
+                  </msub>
+                  <mo>′</mo>
+                </msup>
+              </mfenced>
+              <mn>2</mn>
+            </msup>
+          </mrow>
+        </mfrac>
+    </msqrt>
+    <mfenced close=")" open="(">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <mfrac>
+              <mrow>
+                <msub>
+                  <mi>r</mi>
+                  <mi>x</mi>
+                </msub>
+                <mtext> </mtext>
+                <msup>
+                  <msub>
+                    <mi>y</mi>
+                    <mn>1</mn>
+                  </msub>
+                  <mo>′</mo>
+                </msup>
+              </mrow>
+              <msub>
+                <mi>r</mi>
+                <mi>y</mi>
+              </msub>
+            </mfrac>
+          </mtd>
+        </mtr>
+        <mtr>
+          <mtd>
+            <mrow>
+              <mo>-</mo>
+              <mfrac>
+                <mrow>
+                  <msub>
+                    <mi>r</mi>
+                    <mi>y</mi>
+                  </msub>
+                  <mtext> </mtext>
+                  <msup>
+                    <msub>
+                      <mi>x</mi>
+                      <mn>1</mn>
+                    </msub>
+                    <mo>′</mo>
+                  </msup>
+                </mrow>
+                <msub>
+                  <mi>r</mi>
+                  <mi>x</mi>
+                </msub>
+              </mfrac>
+            </mrow>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+  </mrow>
+</math>
+</div>
+         <td style="text-align: right">(eq. 5.2)
+      </table>
+      <p>where the + sign is chosen if <var>f<sub>A</sub></var> ≠ <var>f<sub>S</sub></var>, and
+    the − sign is chosen if <var>f<sub>A</sub></var> = <var>f<sub>S</sub></var>.</p>
+     <li>
+      <p><em>Step 3: Compute</em> (<var>c<sub>x</sub></var>, <var>c<sub>y</sub></var>)
+    <em>from</em> (<var>c<sub>x</sub></var>′, <var>c<sub>y</sub></var>′)</p>
+      <table style="width: 90%">
+       <tbody>
+        <tr>
+         <td>
+          <div role="math">
+<math display="block">
+  <mrow>
+    <mfenced close=")" open="(">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <msub>
+              <mi>c</mi>
+              <mi>x</mi>
+            </msub>
+          </mtd>
+        </mtr>
+        <mtr>
+          <mtd>
+            <msub>
+              <mi>c</mi>
+              <mi>y</mi>
+            </msub>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+    <mo>=</mo>
+    <mfenced close=")" open="(">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <mrow>
+              <mn>cos</mn>
+              <mi mathvariant="italic">φ</mi>
+            </mrow>
+          </mtd>
+          <mtd>
+            <mrow>
+              <mo>-</mo>
+              <mn>sin</mn>
+              <mi mathvariant="italic">φ</mi>
+            </mrow>
+          </mtd>
+        </mtr>
+        <mtr>
+          <mtd>
+            <mrow>
+              <mn>sin</mn>
+              <mi mathvariant="italic">φ</mi>
+            </mrow>
+          </mtd>
+          <mtd>
+            <mrow>
+              <mn>cos</mn>
+              <mi mathvariant="italic">φ</mi>
+            </mrow>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+    <mo lspace="2px" rspace="2px">⋅</mo>
+    <mfenced close=")" open="(">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <msup>
+              <msub>
+                <mi>c</mi>
+                <mi>x</mi>
+              </msub>
+              <mo form="infix" lspace="0px">'</mo>
+            </msup>
+          </mtd>
+        </mtr>
+        <mtr>
+          <mtd>
+            <msup>
+              <msub>
+                <mi>c</mi>
+                <mi>y</mi>
+              </msub>
+              <mo form="infix" lspace="0px">'</mo>
+            </msup>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+    <mo>+</mo>
+    <mfenced close=")" open="(">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <mfrac>
+              <mrow>
+                <msub>
+                  <mi>x</mi>
+                  <mn>1</mn>
+                </msub>
+                <mo>+</mo>
+                <msub>
+                  <mi>x</mi>
+                  <mn>2</mn>
+                </msub>
+              </mrow>
+              <mn>2</mn>
+            </mfrac>
+          </mtd>
+        </mtr>
+        <mtr>
+          <mtd>
+            <mfrac>
+              <mrow>
+                <msub>
+                  <mi>y</mi>
+                  <mn>1</mn>
+                </msub>
+                <mo>+</mo>
+                <msub>
+                  <mi>y</mi>
+                  <mn>2</mn>
+                </msub>
+              </mrow>
+              <mn>2</mn>
+            </mfrac>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+  </mrow>
+</math>
+</div>
+         <td style="text-align: right">(eq. 5.3)
+      </table>
+     <li>
+      <p><em>Step 4: Compute</em> <var>θ</var><sub>1</sub> and Δ<var>θ</var></p>
+      <p>In general, the angle between two vectors
+    (<var>u<sub>x</sub></var>, <var>u<sub>y</sub></var>)
+    and (<var>v<sub>x</sub></var>, <var>v<sub>y</sub></var>) can be computed as</p>
+      <table style="width: 90%">
+       <tbody>
+        <tr>
+         <td>
+          <div role="math">
+<math display="block">
+  <mrow>
+    <mo lspace="3px" rspace="3px">∠</mo>
+    <mfenced close=")" open="(">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <mover>
+              <mi>u</mi>
+              <mo>⇀</mo>
+            </mover>
+          </mtd>
+          <mtd>
+            <mn>,</mn>
+          </mtd>
+          <mtd>
+            <mover>
+              <mi>v</mi>
+              <mo>⇀</mo>
+            </mover>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+    <mo>=</mo>
+    <mo lspace="2px" rspace="2px">±</mo>
+    <mn>arccos</mn>
+    <mfenced close=")" open="(">
+      <mfrac>
+        <mrow>
+          <mover>
+            <mi>u</mi>
+            <mo>⇀</mo>
+          </mover>
+          <mo lspace="6px" rspace="6px">⋅</mo>
+          <mover>
+            <mi>v</mi>
+            <mo>⇀</mo>
+          </mover>
+        </mrow>
+        <mrow>
+          <mfenced close="‖" open="‖">
+            <mover>
+              <mi>u</mi>
+              <mo>⇀</mo>
+            </mover>
+          </mfenced>
+          <mi> </mi>
+          <mfenced close="‖" open="‖">
+            <mover>
+              <mi>v</mi>
+              <mo>⇀</mo>
+            </mover>
+          </mfenced>
+        </mrow>
+      </mfrac>
+    </mfenced>
+  </mrow>
+</math>
+</div>
+         <td style="text-align: right">(eq. 5.4)
+      </table>
+      <p>where the ± sign appearing here is the sign of
+    <var>u<sub>x</sub></var> <var>v<sub>y</sub></var> − <var>u<sub>y</sub></var> <var>v<sub>x</sub></var>.</p>
+      <p>This angle function can be used to express <var>θ</var><sub>1</sub> and
+    Δ<var>θ</var> as follows:</p>
+      <table style="width: 90%">
+       <tbody>
+        <tr>
+         <td>
+          <div role="math">
+<math display="block">
+  <mrow>
+    <msub>
+      <mi fontfamily="Lucida Sans Unicode" mathvariant="italic">θ</mi>
+      <mi>1</mi>
+    </msub>
+    <mo>=</mo>
+    <mo lspace="3px" rspace="3px">∠</mo>
+    <mfenced close=")" open="(">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <mfenced close=")" open="(">
+              <mtable rowalign="center">
+                <mtr>
+                  <mtd>
+                    <mn>1</mn>
+                  </mtd>
+                </mtr>
+                <mtr>
+                  <mtd>
+                    <mn>0</mn>
+                  </mtd>
+                </mtr>
+              </mtable>
+            </mfenced>
+          </mtd>
+          <mtd>
+            <mi mathvariant="italic">,</mi>
+          </mtd>
+          <mtd>
+            <mfenced close=")" open="(">
+              <mtable rowalign="center">
+                <mtr>
+                  <mtd>
+                    <mfrac>
+                      <mrow>
+                        <msup>
+                          <msub>
+                            <mi>x</mi>
+                            <mi mathvariant="italic">1</mi>
+                          </msub>
+                          <mo>′</mo>
+                        </msup>
+                        <mo>-</mo>
+                        <msup>
+                          <msub>
+                            <mi>c</mi>
+                            <mi>x</mi>
+                          </msub>
+                          <mo>′</mo>
+                        </msup>
+                      </mrow>
+                      <msub>
+                        <mi>r</mi>
+                        <mi>x</mi>
+                      </msub>
+                    </mfrac>
+                  </mtd>
+                </mtr>
+                <mtr>
+                  <mtd>
+                    <mfrac>
+                      <mrow>
+                        <msup>
+                          <msub>
+                            <mi>y</mi>
+                            <mi mathvariant="italic">1</mi>
+                          </msub>
+                          <mo>′</mo>
+                        </msup>
+                        <mo>-</mo>
+                        <msup>
+                          <msub>
+                            <mi>c</mi>
+                            <mi>y</mi>
+                          </msub>
+                          <mo>′</mo>
+                        </msup>
+                      </mrow>
+                      <msub>
+                        <mi>r</mi>
+                        <mi>y</mi>
+                      </msub>
+                    </mfrac>
+                  </mtd>
+                </mtr>
+              </mtable>
+            </mfenced>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+  </mrow>
+</math>
+</div>
+         <td style="text-align: right">(eq. 5.5)
+        <tr>
+         <td>
+          <div role="math">
+<math display="block">
+  <mrow>
+    <mi>Δ</mi>
+    <mi fontfamily="Lucida Sans Unicode" mathvariant="italic">θ</mi>
+    <mo lspace="3px" rspace="3px">≡</mo>
+    <mo lspace="3px" rspace="3px">∠</mo>
+    <mfenced close=")" open="(">
+      <mtable rowalign="center">
+        <mtr>
+          <mtd>
+            <mfenced close=")" open="(">
+              <mtable rowalign="center">
+                <mtr>
+                  <mtd>
+                    <mfrac>
+                      <mrow>
+                        <msup>
+                          <msub>
+                            <mi>x</mi>
+                            <mi mathvariant="italic">1</mi>
+                          </msub>
+                          <mo>′</mo>
+                        </msup>
+                        <mo>-</mo>
+                        <msup>
+                          <msub>
+                            <mi>c</mi>
+                            <mi>x</mi>
+                          </msub>
+                          <mo>′</mo>
+                        </msup>
+                      </mrow>
+                      <msub>
+                        <mi>r</mi>
+                        <mi>x</mi>
+                      </msub>
+                    </mfrac>
+                  </mtd>
+                </mtr>
+                <mtr>
+                  <mtd>
+                    <mfrac>
+                      <mrow>
+                        <msup>
+                          <msub>
+                            <mi>y</mi>
+                            <mi mathvariant="italic">1</mi>
+                          </msub>
+                          <mo>′</mo>
+                        </msup>
+                        <mo>-</mo>
+                        <msup>
+                          <msub>
+                            <mi>c</mi>
+                            <mi>y</mi>
+                          </msub>
+                          <mo>′</mo>
+                        </msup>
+                      </mrow>
+                      <msub>
+                        <mi>r</mi>
+                        <mi>y</mi>
+                      </msub>
+                    </mfrac>
+                  </mtd>
+                </mtr>
+              </mtable>
+            </mfenced>
+          </mtd>
+          <mtd>
+            <mi mathvariant="italic">,</mi>
+          </mtd>
+          <mtd>
+            <mfenced close=")" open="(">
+              <mtable rowalign="center">
+                <mtr>
+                  <mtd>
+                    <mfrac>
+                      <mrow>
+                        <msup>
+                          <mrow>
+                            <mo>-</mo>
+                            <msub>
+                              <mi>x</mi>
+                              <mi mathvariant="italic">1</mi>
+                            </msub>
+                          </mrow>
+                          <mo>′</mo>
+                        </msup>
+                        <mo>-</mo>
+                        <msup>
+                          <msub>
+                            <mi>c</mi>
+                            <mi>x</mi>
+                          </msub>
+                          <mo>′</mo>
+                        </msup>
+                      </mrow>
+                      <msub>
+                        <mi>r</mi>
+                        <mi>x</mi>
+                      </msub>
+                    </mfrac>
+                  </mtd>
+                </mtr>
+                <mtr>
+                  <mtd>
+                    <mfrac>
+                      <mrow>
+                        <msup>
+                          <mrow>
+                            <mo>-</mo>
+                            <msub>
+                              <mi>y</mi>
+                              <mi mathvariant="italic">1</mi>
+                            </msub>
+                          </mrow>
+                          <mo>′</mo>
+                        </msup>
+                        <mo>-</mo>
+                        <msup>
+                          <msub>
+                            <mi>c</mi>
+                            <mi>y</mi>
+                          </msub>
+                          <mo>′</mo>
+                        </msup>
+                      </mrow>
+                      <msub>
+                        <mi>r</mi>
+                        <mi>y</mi>
+                      </msub>
+                    </mfrac>
+                  </mtd>
+                </mtr>
+              </mtable>
+            </mfenced>
+          </mtd>
+        </mtr>
+      </mtable>
+    </mfenced>
+    <mi mathvariant="italic"> </mi>
+    <mn>mod 360</mn>
+    <mi>°</mi>
+  </mrow>
+</math>
+</div>
+         <td style="text-align: right">(eq. 5.6)
+      </table>
+      <p>where Δ<var>θ</var> is fixed in the range
+    −360° &lt; Δ<var>θ</var> &lt; 360° such that:</p>
+      <p class="indented">if <var>f<sub>S</sub></var> = 0, then Δ<var>θ</var> &lt; 0,</p>
+      <p class="indented">else if <var>f<sub>S</sub></var> = 1, then Δ<var>θ</var> > 0.</p>
+      <p>In other words, if <var>f<sub>S</sub></var> = 0 and the
+    right side of (eq. 5.6) is greater than 0, then subtract 360°,
+    whereas if <var>f<sub>S</sub></var> = 1 and the right
+    side of (eq. 5.6) is less than 0, then add 360°. In all other cases
+    leave it as is.</p>
+    </ul>
+    <h3 class="heading settled" id="ArcCorrectionOutOfRangeRadii"><span class="secno">B.2.5. </span><span class="bs-old-id" id="implnote-ArcCorrectionOutOfRangeRadii"></span><span class="content">Correction of out-of-range radii</span><a class="self-link" href="#ArcCorrectionOutOfRangeRadii"></a></h3>
+    <p>This section describes the mathematical adjustments required for out-of-range <var>r<sub>x</sub></var> and <var>r<sub>y</sub></var>,
+as described in the <a href="paths.html#ArcOutOfRangeParameters">Path implementation notes</a>.
+Algorithmically these adjustments consist of the following
+steps:</p>
+    <ul>
+     <li>
+      <p><em>Step 1: Ensure radii are non-zero</em></p>
+      <p>If <var>r<sub>x</sub></var> = 0 or
+    <var>r<sub>y</sub></var> = 0, then treat
+    this as a straight line from (<var>x</var><sub>1</sub>, <var>y</var><sub>1</sub>)
+    to (<var>x</var><sub>2</sub>, <var>y</var><sub>2</sub>) and stop. Otherwise,</p>
+     <li>
+      <p><em>Step 2: Ensure radii are positive</em></p>
+      <p>Take the absolute value of <var>r<sub>x</sub></var> and
+    <var>r<sub>y</sub></var>:</p>
+      <table style="width: 90%">
+       <tbody>
+        <tr>
+         <td>
+          <div role="math">
+<math display="block">
+  <mtable columnalign="left">
+    <mtr>
+      <mtd>
+        <msub>
+          <mi>r</mi>
+          <mi>x</mi>
+        </msub>
+        <mo lspace="3px" rspace="3px">←</mo>
+        <mfenced close="|" open="|">
+          <msub>
+            <mi>r</mi>
+            <mi>x</mi>
+          </msub>
+        </mfenced>
+      </mtd>
+    </mtr>
+    <mtr>
+      <mtd>
+        <mrow></mrow>
+      </mtd>
+    </mtr>
+    <mtr>
+      <mtd>
+        <msub>
+          <mi>r</mi>
+          <mi>y</mi>
+        </msub>
+        <mo lspace="3px" rspace="3px">←</mo>
+        <mfenced close="|" open="|">
+          <msub>
+            <mi>r</mi>
+            <mi>y</mi>
+          </msub>
+        </mfenced>
+      </mtd>
+    </mtr>
+  </mtable>
+</math>
+</div>
+         <td style="text-align: right">(eq. 6.1)
+      </table>
+     <li>
+      <p><em>Step 3: Ensure radii are large enough</em></p>
+      <p>Using the primed coordinate values of equation (eq. 5.1),
+    compute</p>
+      <table style="width: 90%">
+       <tbody>
+        <tr>
+         <td>
+          <div role="math">
+<math display="block">
+  <mrow>
+    <mi mathvariant="italic">Λ</mi>
+    <mo>=</mo>
+    <mfrac>
+      <msup>
+        <mfenced close=")" open="(">
+          <msup>
+            <msub>
+              <mi>x</mi>
+              <mi mathvariant="italic">1</mi>
+            </msub>
+            <mo fontfamily="Lucida Sans Unicode">′</mo>
+          </msup>
+        </mfenced>
+        <mi mathvariant="italic">2</mi>
+      </msup>
+      <msup>
+        <msub>
+          <mi>r</mi>
+          <mi>x</mi>
+        </msub>
+        <mi mathvariant="italic">2</mi>
+      </msup>
+    </mfrac>
+    <mo>+</mo>
+    <mfrac>
+      <msup>
+        <mfenced close=")" open="(">
+          <msup>
+            <msub>
+              <mi>y</mi>
+              <mi mathvariant="italic">1</mi>
+            </msub>
+            <mo fontfamily="Lucida Sans Unicode">′</mo>
+          </msup>
+        </mfenced>
+        <mi mathvariant="italic">2</mi>
+      </msup>
+      <msup>
+        <msub>
+          <mi>r</mi>
+          <mi>y</mi>
+        </msub>
+        <mi mathvariant="italic">2</mi>
+      </msup>
+    </mfrac>
+  </mrow>
+</math>
+</div>
+         <td style="text-align: right">(eq. 6.2)
+      </table>
+      <p>If the result of the above equation is less than or equal to
+    1, then no further change need be made to <var>r<sub>x</sub></var>
+    and <var>r<sub>y</sub></var>. If
+    the result of the above equation is greater than 1, then make
+    the replacements</p>
+      <table style="width: 90%">
+       <tbody>
+        <tr>
+         <td>
+          <div role="math">
+<math display="block">
+  <mtable columnalign="left">
+    <mtr>
+      <mtd>
+        <msub>
+          <mi>r</mi>
+          <mi>x</mi>
+        </msub>
+        <mo lspace="3px" rspace="3px">←</mo>
+        <msqrt>
+          <mi fontfamily="Lucida Sans Unicode" mathvariant="italic">Λ</mi>
+        </msqrt>
+        <mi mathvariant="italic"> </mi>
+        <msub>
+          <mi>r</mi>
+          <mi>x</mi>
+        </msub>
+      </mtd>
+    </mtr>
+    <mtr>
+      <mtd>
+        <mrow></mrow>
+      </mtd>
+    </mtr>
+    <mtr>
+      <mtd>
+        <msub>
+          <mi>r</mi>
+          <mi>y</mi>
+        </msub>
+        <mo lspace="3px" rspace="3px">←</mo>
+        <msqrt>
+          <mi fontfamily="Lucida Sans Unicode" mathvariant="italic">Λ</mi>
+        </msqrt>
+        <mi mathvariant="italic"> </mi>
+        <msub>
+          <mi>r</mi>
+          <mi>y</mi>
+        </msub>
+      </mtd>
+    </mtr>
+  </mtable>
+</math>
+</div>
+         <td style="text-align: right">(eq. 6.3)
+      </table>
+     <li>
+      <p><em>Step 4: Proceed with computations</em></p>
+      <p>Proceed with the remaining elliptical arc computations, such
+    as those in the <a href="#ArcConversionEndpointToCenter">Conversion from endpoint to center parameterization</a> algorithm.
+    Note: As a consequence of the
+    radii corrections in this section, the equation (5.2) for the
+    center of the ellipse always has at least one solution (i.e.
+    the radicand is never negative). In the case that the
+    radii are scaled up using equation (eq. 6.3), the radicand of
+    (eq. 5.2) is zero and there is exactly one solution for the
+    center of the ellipse.</p>
+    </ul>
+   </div>
+   <h2 class="heading settled" id="NumericPrecisionImplementationNotes"><span class="secno">B.3. </span><span class="bs-old-id" id="implnote-NumericPrecisionImplementationNotes"></span><span class="content">Notes on generating high-precision geometry</span><a class="self-link" href="#NumericPrecisionImplementationNotes"></a></h2>
+   <p class="normativity">This section is informative.</p>
+   <p>The <a href="types.html#Precision">real number precision</a> of SVG is
+single-precision.
+<a href="conform.html#ConformingSVGGenerators">conforming SVG generators</a> handling technical data
+where expression of information exceeding single precision is desired,
+such as maps and technical drawings,
+are encouraged to follow the process outlined in this section
+to ensure consistent display in <a href="conform.html#ConformingSVGViewers">conforming SVG viewers</a>.
+</p>
+   <p>
+Presentation with an effective precision higher than
+single-precision may be obtained by taking advantage
+of the fact that at least double-precision floating point must be used
+when generating a CTM (See CTM generation processing in the
+<a href="conform.html#ConformingSVGViewers">Conforming SVG Viewers</a> section).
+The steps for generating content that takes advantage of this are:
+</p>
+   <ol>
+    <li>Split content into tiles such that the number of significant digits
+  required to position and size each object within a tile is within the
+  range of single precision floats. Besides, in this description,
+  the coordinate system which the original content has originally will be called source space. 
+    <li>Generate a coordinate transformation matrix per tile to transform from
+  source space to tile space, where tile space is a coordinate system with origin
+  <var>(0,0)</var> at the top left of the tile. Each element of the
+  transformation matrix must be within the range of single precision.
+    <li>Transform the contents of each tile from source space to tile space using
+  the generated coordinate transformation matrix. The result is that the parameters of each object can now be
+  expressed with significant digits within the range of single precision floats.
+    <li>For each tile, generate an inverse transformation matrix for the
+  conversion of tile space to source space. This is used as a <a class="property" href="coords.html#TransformProperty">transform</a> attribute of the element for the tile of the next step. 
+    <li>Arrange each tile as a separate user coordinate system in SVG. For example,
+  the tiles may be expressed a <span class="element-name">‘<code><a data-link-type="element" href="struct.html#elementdef-g" id="ref-for-elementdef-g③③">g</a></code>’</span> elements
+  with an <a class="property" href="coords.html#TransformProperty">transform</a> attribute having the transformation matrix generated by the previous step.
+  And the split graphics generated by the third step will be placed as children of it. 
+   </ol>
+   <table>
+    <caption>
+    Example Splitting vector graphics bigger than a tile
+  </caption>
+    <tbody>
+     <tr>
+      <th>Before Splitting
+      <th>
+      <th>After Splitting
+     <tr>
+      <td><img alt="Example Before splitting" src="images/conform/betterPrecisionTiling3.png" width="200">
+      <td>
+      <td><img alt="Example After Splitting" src="images/conform/betterPrecisionTiling4.png" width="200">
+   </table>
+   <table>
+    <caption>
+    Example Improving Significant Digits
+  </caption>
+    <tbody>
+     <tr>
+      <th>Step 1 : Splitting content
+      <th>
+      <th>Step 5 : Arranging tiles with smaller effective digits and appropriate translate
+     <tr>
+      <td><img alt="Example Split content into tiles" src="images/conform/betterPrecisionTiling1.png" width="400">
+      <td>
+      <td><img alt="Example Translate and assign split contents" src="images/conform/betterPrecisionTiling2.png" width="400">
+     <tr>
+      <td colspan="3">This example provides the significant figure of eight digits using tiles with the user coordinate system of seven digits.
+   </table>
+   
+</main>
+<script>/* Boilerplate: script-dom-helper */
+"use strict";
+function query(sel) { return document.querySelector(sel); }
+
+function queryAll(sel) { return [...document.querySelectorAll(sel)]; }
+
+function iter(obj) {
+	if(!obj) return [];
+	var it = obj[Symbol.iterator];
+	if(it) return it;
+	return Object.entries(obj);
+}
+
+function mk(tagname, attrs, ...children) {
+	const el = document.createElement(tagname);
+	for(const [k,v] of iter(attrs)) {
+		if(k.slice(0,3) == "_on") {
+			const eventName = k.slice(3);
+			el.addEventListener(eventName, v);
+		} else if(k[0] == "_") {
+			// property, not attribute
+			el[k.slice(1)] = v;
+		} else {
+			if(v === false || v == null) {
+        continue;
+      } else if(v === true) {
+        el.setAttribute(k, "");
+        continue;
+      } else {
+  			el.setAttribute(k, v);
+      }
+		}
+	}
+	append(el, children);
+	return el;
+}
+
+/* Create shortcuts for every known HTML element */
+[
+  "a",
+  "abbr",
+  "acronym",
+  "address",
+  "applet",
+  "area",
+  "article",
+  "aside",
+  "audio",
+  "b",
+  "base",
+  "basefont",
+  "bdo",
+  "big",
+  "blockquote",
+  "body",
+  "br",
+  "button",
+  "canvas",
+  "caption",
+  "center",
+  "cite",
+  "code",
+  "col",
+  "colgroup",
+  "datalist",
+  "dd",
+  "del",
+  "details",
+  "dfn",
+  "dialog",
+  "div",
+  "dl",
+  "dt",
+  "em",
+  "embed",
+  "fieldset",
+  "figcaption",
+  "figure",
+  "font",
+  "footer",
+  "form",
+  "frame",
+  "frameset",
+  "head",
+  "header",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "hr",
+  "html",
+  "i",
+  "iframe",
+  "img",
+  "input",
+  "ins",
+  "kbd",
+  "label",
+  "legend",
+  "li",
+  "link",
+  "main",
+  "map",
+  "mark",
+  "meta",
+  "meter",
+  "nav",
+  "nobr",
+  "noscript",
+  "object",
+  "ol",
+  "optgroup",
+  "option",
+  "output",
+  "p",
+  "param",
+  "pre",
+  "progress",
+  "q",
+  "s",
+  "samp",
+  "script",
+  "section",
+  "select",
+  "small",
+  "source",
+  "span",
+  "strike",
+  "strong",
+  "style",
+  "sub",
+  "summary",
+  "sup",
+  "table",
+  "tbody",
+  "td",
+  "template",
+  "textarea",
+  "tfoot",
+  "th",
+  "thead",
+  "time",
+  "title",
+  "tr",
+  "u",
+  "ul",
+  "var",
+  "video",
+  "wbr",
+  "xmp",
+].forEach(tagname=>{
+	mk[tagname] = (...args) => mk(tagname, ...args);
+});
+
+function* nodesFromChildList(children) {
+	for(const child of children.flat(Infinity)) {
+		if(child instanceof Node) {
+			yield child;
+		} else {
+			yield new Text(child);
+		}
+	}
+}
+function append(el, ...children) {
+	for(const child of nodesFromChildList(children)) {
+		if(el instanceof Node) el.appendChild(child);
+		else el.push(child);
+	}
+	return el;
+}
+
+function insertAfter(el, ...children) {
+	for(const child of nodesFromChildList(children)) {
+		el.parentNode.insertBefore(child, el.nextSibling);
+	}
+	return el;
+}
+
+function clearContents(el) {
+	el.innerHTML = "";
+	return el;
+}
+
+function parseHTML(markup) {
+	if(markup.toLowerCase().trim().indexOf('<!doctype') === 0) {
+		const doc = document.implementation.createHTMLDocument("");
+		doc.documentElement.innerHTML = markup;
+		return doc;
+	} else {
+		const el = mk.template({});
+		el.innerHTML = markup;
+		return el.content;
+	}
+}</script>
+<script>/* Boilerplate: script-dfn-panel */
+"use strict";
+{
+let dfnPanelData = {
+
+};
+
+document.addEventListener("DOMContentLoaded", ()=>{
+    genAllDfnPanels();
+});
+
+function genAllDfnPanels() {
+    for(const panelData of Object.values(dfnPanelData)) {
+        const dfnID = panelData.dfnID;
+        const dfn = document.getElementById(dfnID);
+        if(!dfn) {
+            console.log(`Can't find dfn#${dfnID}.`, panelData);
+            continue;
+        }
+        dfn.panelData = panelData;
+        genDfnPanel(dfn, panelData);
+    }
+}
+
+function genDfnPanel(dfn, { dfnID, url, dfnText, refSections, external }) {
+    const dfnPanel = mk.dialog({
+        class: "dfn-panel",
+        id: `infopanel-for-${dfnID}`,
+        popover: "hint",
+        "data-for": dfnID,
+        "aria-labelledby": `infopaneltitle-for-${dfnID}`,
+        },
+        mk.span({id:`infopaneltitle-for-${dfnID}`, style:"display:none"},
+            `Info about the '${dfnText}' ${external?"external":""} reference.`),
+        mk.a({href:url, class:"dfn-link"}, url),
+        refSections.length == 0 ? [] :
+            mk.b({}, "Referenced in:"),
+            mk.ul({},
+                ...refSections.map(section=>
+                    mk.li({},
+                        ...section.refs.map((ref, refI)=>
+                            [
+                                mk.a({ href: ref.url || `#${ref.id}` },
+                                    (refI == 0) ? section.title : `(${refI + 1})`
+                                ),
+                                " ",
+                            ]
+                        ),
+                    ),
+                ),
+            ),
+        genLinkingSyntaxes(dfn),
+    );
+
+    dfnPanel.addEventListener('click', (event) => {
+        if (event.target.nodeName == 'A') {
+            scrollToTargetAndHighlight(event);
+            pinDfnPanel(dfnPanel);
+        }
+        event.stopPropagation();
+        refocusOnTarget(event);
+    });
+
+    dfnPanel.addEventListener('toggle', event=>{
+        if(event.newState == "closed") {
+            unpinDfnPanel(dfnPanel);
+        }
+    });
+
+    dfnPanel.dfn = dfn;
+    dfn.dfnPanel = dfnPanel;
+    dfn.after(dfnPanel);
+    const button = mk.button(
+        {
+            class:"dfn-panelbutton",
+            "popovertarget":dfnPanel.id
+        },
+        ...dfn.childNodes
+    );
+    dfn.append(button);
+    return dfnPanel;
+}
+
+function pinDfnPanel(dfnPanel) {
+    // Switch it to "activated" state, which pins it.
+    dfnPanel.classList.add("activated");
+}
+
+function unpinDfnPanel(dfnPanel) {
+    dfnPanel.classList.remove("activated");
+}
+
+function refocusOnTarget(event) {
+    const target = event.target;
+    setTimeout(() => {
+        // Refocus on the event.target element.
+        // This is needed after browser scrolls to the destination.
+        target.focus();
+    });
+}
+
+function scrollToTargetAndHighlight(event) {
+    let hash = event.target.hash;
+    if (hash) {
+        hash = decodeURIComponent(hash.substring(1));
+        const dest = document.getElementById(hash);
+        if (dest) {
+            dest.classList.add('highlighted');
+            setTimeout(() => dest.classList.remove('highlighted'), 1000);
+        }
+    }
+}
+
+// Functions, divided by link type, that wrap an autolink's
+// contents with the appropriate outer syntax.
+// Alternately, a string naming another type they format
+// the same as.
+function needsFor(type) {
+    switch(type) {
+        case "descriptor":
+        case "value":
+        case "element-attr":
+        case "attr-value":
+        case "element-state":
+        case "method":
+        case "constructor":
+        case "argument":
+        case "attribute":
+        case "const":
+        case "dict-member":
+        case "event":
+        case "enum-value":
+        case "stringifier":
+        case "serializer":
+        case "iterator":
+        case "maplike":
+        case "setlike":
+        case "state":
+        case "mode":
+        case "context":
+        case "facet": return true;
+
+        default: return false;
+    }
+}
+function refusesFor(type) {
+    switch(type) {
+        case "property":
+        case "element":
+        case "interface":
+        case "namespace":
+        case "callback":
+        case "dictionary":
+        case "enum":
+        case "exception":
+        case "typedef":
+        case "http-header":
+        case "permission": return true;
+
+        default: return false;
+    }
+}
+function linkFormatterFromType(type) {
+    switch(type) {
+        case 'scheme':
+        case 'permission':
+        case 'dfn': return (text) => `[=${text}=]`;
+
+        case 'abstract-op': return (text) => `[\$${text}\$]`;
+
+        case 'function':
+        case 'at-rule':
+        case 'selector':
+        case 'value': return (text) => `''${text}''`;
+
+        case 'http-header': return (text) => `[:${text}:]`;
+
+        case 'interface':
+        case 'constructor':
+        case 'method':
+        case 'argument':
+        case 'attribute':
+        case 'callback':
+        case 'dictionary':
+        case 'dict-member':
+        case 'enum':
+        case 'enum-value':
+        case 'exception':
+        case 'const':
+        case 'typedef':
+        case 'stringifier':
+        case 'serializer':
+        case 'iterator':
+        case 'maplike':
+        case 'setlike':
+        case 'extended-attribute':
+        case 'event':
+        case 'idl': return (text) => `{{${text}}}`;
+
+        case 'element-state':
+        case 'element-attr':
+        case 'attr-value':
+        case 'element': return (element) => `<{${element}}>`;
+
+        case 'grammar': return (text) => `${text} (within a <pre class=prod>)`;
+
+        case 'type': return (text)=> `<<${text}>>`;
+
+        case 'descriptor':
+        case 'property': return (text) => `'${text}'`;
+
+        default: return;
+    };
+};
+
+function genLinkingSyntaxes(dfn) {
+    if(dfn.tagName != "DFN") return;
+
+    const type = dfn.getAttribute('data-dfn-type');
+    if(!type) {
+        console.log(`<dfn> doesn't have a data-dfn-type:`, dfn);
+        return [];
+    }
+
+    // Return a function that wraps link text based on the type
+    const linkFormatter = linkFormatterFromType(type);
+    if(!linkFormatter) {
+        console.log(`<dfn> has an unknown data-dfn-type:`, dfn);
+        return [];
+    }
+
+    let ltAlts;
+    if(dfn.hasAttribute('data-lt')) {
+        ltAlts = dfn.getAttribute('data-lt')
+            .split("|")
+            .map(x=>x.trim());
+    } else {
+        ltAlts = [dfn.textContent.trim()];
+    }
+    if(type == "type") {
+        // lt of "<foo>", but "foo" is the interior;
+        // <<foo/bar>> is how you write it with a for,
+        // not <foo/<bar>> or whatever.
+        for(var i = 0; i < ltAlts.length; i++) {
+            const lt = ltAlts[i];
+            const match = /<(.*)>/.exec(lt);
+            if(match) { ltAlts[i] = match[1]; }
+        }
+    }
+
+    let forAlts;
+    if(dfn.hasAttribute('data-dfn-for')) {
+        forAlts = dfn.getAttribute('data-dfn-for')
+            .split(",")
+            .map(x=>x.trim());
+    } else {
+        forAlts = [''];
+    }
+
+    let linkingSyntaxes = [];
+    if(!needsFor(type)) {
+        for(const lt of ltAlts) {
+            linkingSyntaxes.push(linkFormatter(lt));
+        }
+    }
+    if(!refusesFor(type)) {
+        for(const f of forAlts) {
+            linkingSyntaxes.push(linkFormatter(`${f}/${ltAlts[0]}`))
+        }
+    }
+    return [
+        mk.b({}, 'Possible linking syntaxes:'),
+        mk.ul({},
+            ...linkingSyntaxes.map(link => {
+                const copyLink = async () =>
+                    await navigator.clipboard.writeText(link);
+                return mk.li({},
+                    mk.div({ class: 'link-item' },
+                        mk.button({
+                            class: 'copy-icon', title: 'Copy',
+                            type: 'button',
+                            _onclick: copyLink,
+                            tabindex: 0,
+                        }, mk.span({ class: 'icon' }) ),
+                        mk.span({}, link)
+                    )
+                );
+            })
+        )
+    ];
+}
+}
+</script>
+<script>/* Boilerplate: script-microlighter */
+"use strict";
+{
+let highlightGrammars = {
+"webidl": {"patterns":[{"include":"#comments"},{"include":"#extended-attribute-list"},{"include":"#definitions"},{"include":"#members"},{"include":"#types"},{"include":"#literals"},{"include":"#punctuation"},{"include":"#identifier"}],"repository":{"argument":{"begin":"(?=\\s*(?:optional|\\.\\.\\.|\\(|[?A-Za-z_]))","end":"(?=,|\\))","name":"meta.argument.webidl","patterns":[{"match":"\\boptional\\b","name":"storage.modifier.optional.webidl"},{"match":"\\.\\.\\.","name":"keyword.operator.variadic.webidl"},{"include":"#types"},{"include":"#default-value"},{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"variable.parameter.webidl"}]},"argument-list":{"begin":"\\(","beginCaptures":{"0":{"name":"punctuation.definition.parameters.begin.webidl"}},"end":"\\)","endCaptures":{"0":{"name":"punctuation.definition.parameters.end.webidl"}},"name":"meta.arguments.webidl","patterns":[{"include":"#argument"},{"include":"#comments"},{"match":",","name":"punctuation.separator.comma.webidl"}]},"attribute-member":{"begin":"\\b(?:(readonly)\\s+)?(attribute)\\b","beginCaptures":{"1":{"name":"storage.modifier.readonly.webidl"},"2":{"name":"storage.type.attribute.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.member.attribute.webidl","patterns":[{"include":"#types"},{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"variable.other.member.attribute.webidl"}]},"buffer-type":{"match":"\\b(ArrayBuffer|DataView|Int8Array|Int16Array|Int32Array|Uint8Array|Uint16Array|Uint32Array|Uint8ClampedArray|BigInt64Array|BigUint64Array|Float16Array|Float32Array|Float64Array)\\b","name":"support.type.buffer.webidl"},"callback-function-definition":{"begin":"\\b(callback)\\s+([_A-Za-z][_A-Za-z0-9]*)\\s*(=)","beginCaptures":{"1":{"name":"storage.modifier.callback.webidl"},"2":{"name":"entity.name.function.callback.webidl"},"3":{"name":"keyword.operator.assignment.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.definition.callback.function.webidl","patterns":[{"include":"#types"},{"include":"#argument-list"},{"include":"#comments"}]},"callback-interface-definition":{"begin":"\\b(callback)\\s+(interface)\\s+([_A-Za-z][_A-Za-z0-9]*)","beginCaptures":{"1":{"name":"storage.modifier.callback.webidl"},"2":{"name":"storage.type.interface.webidl"},"3":{"name":"entity.name.type.callback-interface.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.definition.callback.interface.webidl","patterns":[{"include":"#inheritance"},{"include":"#definition-block"},{"include":"#comments"}]},"comments":{"patterns":[{"begin":"/\\*\\*","beginCaptures":{"0":{"name":"punctuation.definition.comment.begin.webidl"}},"end":"\\*/","endCaptures":{"0":{"name":"punctuation.definition.comment.end.webidl"}},"name":"comment.block.documentation.webidl"},{"begin":"/\\*","beginCaptures":{"0":{"name":"punctuation.definition.comment.begin.webidl"}},"end":"\\*/","endCaptures":{"0":{"name":"punctuation.definition.comment.end.webidl"}},"name":"comment.block.webidl"},{"match":"\\*/","name":"invalid.illegal.stray-comment-end.webidl"},{"begin":"//","beginCaptures":{"0":{"name":"punctuation.definition.comment.webidl"}},"end":"$\\n?","name":"comment.line.double-slash.webidl"}]},"const-member":{"begin":"\\b(const)\\b","beginCaptures":{"1":{"name":"storage.modifier.const.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.member.const.webidl","patterns":[{"include":"#types"},{"include":"#literals"},{"match":"=","name":"keyword.operator.assignment.webidl"},{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"variable.other.constant.webidl"}]},"constructor-member":{"begin":"\\b(constructor)\\s*(\\()","beginCaptures":{"1":{"name":"entity.name.function.constructor.webidl"},"2":{"name":"punctuation.definition.parameters.begin.webidl"}},"end":"\\)\\s*(;)","endCaptures":{"0":{"name":"punctuation.definition.parameters.end.webidl"},"1":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.member.constructor.webidl","patterns":[{"include":"#argument"},{"include":"#comments"},{"match":",","name":"punctuation.separator.comma.webidl"}]},"default-value":{"patterns":[{"match":"=","name":"keyword.operator.assignment.default.webidl"},{"include":"#literals"},{"match":"\\[\\s*\\]","name":"constant.language.empty-sequence.webidl"},{"match":"\\{\\s*\\}","name":"constant.language.empty-object.webidl"}]},"definition-block":{"begin":"\\{","beginCaptures":{"0":{"name":"punctuation.definition.block.begin.webidl"}},"end":"\\}","endCaptures":{"0":{"name":"punctuation.definition.block.end.webidl"}},"name":"meta.block.definition.webidl","patterns":[{"include":"#comments"},{"include":"#extended-attribute-list"},{"include":"#members"},{"include":"#types"},{"include":"#literals"},{"include":"#punctuation"}]},"definitions":{"patterns":[{"include":"#partial-definition"},{"include":"#callback-interface-definition"},{"include":"#callback-function-definition"},{"include":"#interface-mixin-definition"},{"include":"#interface-definition"},{"include":"#namespace-definition"},{"include":"#dictionary-definition"},{"include":"#enum-definition"},{"include":"#typedef-definition"},{"include":"#includes-statement"}]},"dictionary-block":{"begin":"\\{","beginCaptures":{"0":{"name":"punctuation.definition.block.begin.webidl"}},"end":"\\}","endCaptures":{"0":{"name":"punctuation.definition.block.end.webidl"}},"name":"meta.block.dictionary.webidl","patterns":[{"include":"#comments"},{"include":"#extended-attribute-list"},{"begin":"\\b(required)\\b","beginCaptures":{"1":{"name":"storage.modifier.required.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.dictionary.member.webidl","patterns":[{"include":"#types"},{"include":"#default-value"},{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"variable.other.member.dictionary.webidl"}]},{"begin":"(?=\\s*(?:\\(|[?A-Za-z_]))","end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.dictionary.member.webidl","patterns":[{"include":"#types"},{"include":"#default-value"},{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"variable.other.member.dictionary.webidl"}]}]},"dictionary-definition":{"begin":"\\b(dictionary)\\s+([_A-Za-z][_A-Za-z0-9]*)","beginCaptures":{"1":{"name":"storage.type.dictionary.webidl"},"2":{"name":"entity.name.type.dictionary.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.definition.dictionary.webidl","patterns":[{"include":"#inheritance"},{"include":"#dictionary-block"},{"include":"#comments"}]},"enum-definition":{"begin":"\\b(enum)\\s+([_A-Za-z][_A-Za-z0-9]*)\\s*(\\{)","beginCaptures":{"1":{"name":"storage.type.enum.webidl"},"2":{"name":"entity.name.type.enum.webidl"},"3":{"name":"punctuation.definition.block.begin.webidl"}},"end":"\\}","endCaptures":{"0":{"name":"punctuation.definition.block.end.webidl"}},"name":"meta.definition.enum.webidl","patterns":[{"include":"#comments"},{"begin":"\"","beginCaptures":{"0":{"name":"punctuation.definition.string.begin.webidl"}},"end":"\"","endCaptures":{"0":{"name":"punctuation.definition.string.end.webidl"}},"name":"string.quoted.double.enum.webidl","patterns":[{"include":"#string-escapes"}]},{"match":",","name":"punctuation.separator.comma.webidl"}]},"extended-attribute":{"patterns":[{"match":"\\b(CrossOriginIsolated|Exposed|Global|LegacyFactoryFunction|LegacyNoInterfaceObject|LegacyOverrideBuiltIns|LegacyWindowAlias|SecureContext|LegacyLenientSetter|LegacyLenientThis|LenientFloat|PutForwards|Replaceable|SameObject|Unforgeable|CEReactions|HTMLConstructor|NewObject|LegacyUnforgeable|LegacyNullToEmptyString|Clamp|EnforceRange|AllowShared|Serializable|Transferable|LegacyTreatNonObjectAsNull|LegacyNamespace|LegacyWindowAlias|LegacyDefaultToJSONOperation|LegacyArrayClass)\\b","name":"support.type.extended-attribute.known.webidl"},{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"entity.other.attribute-name.extended.webidl"},{"begin":"\\(","beginCaptures":{"0":{"name":"punctuation.definition.parameters.begin.webidl"}},"end":"\\)","endCaptures":{"0":{"name":"punctuation.definition.parameters.end.webidl"}},"name":"meta.extended-attribute.arguments.webidl","patterns":[{"include":"#argument"},{"include":"#types"},{"include":"#literals"},{"match":",","name":"punctuation.separator.comma.webidl"},{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"entity.other.attribute-name.extended.webidl"}]}]},"extended-attribute-list":{"begin":"\\[","beginCaptures":{"0":{"name":"punctuation.definition.metadata.begin.webidl"}},"end":"\\]","endCaptures":{"0":{"name":"punctuation.definition.metadata.end.webidl"}},"name":"meta.extended-attribute-list.webidl","patterns":[{"include":"#comments"},{"include":"#extended-attribute"},{"include":"#literals"},{"match":",","name":"punctuation.separator.comma.webidl"},{"match":"=","name":"keyword.operator.assignment.webidl"}]},"generic-type":{"patterns":[{"begin":"\\b(async_sequence|sequence|record|FrozenArray|ObservableArray|Promise)\\s*(<)","beginCaptures":{"1":{"name":"support.type.generic.webidl"},"2":{"name":"punctuation.definition.generic.begin.webidl"}},"end":">","endCaptures":{"0":{"name":"punctuation.definition.generic.end.webidl"}},"name":"meta.type.generic.webidl","patterns":[{"include":"#types"},{"match":",","name":"punctuation.separator.comma.webidl"},{"include":"#comments"}]}]},"identifier":{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"variable.other.identifier.webidl"},"identifier-type":{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"entity.name.type.identifier.webidl"},"includes-statement":{"captures":{"1":{"name":"entity.name.type.interface.webidl"},"2":{"name":"keyword.operator.includes.webidl"},"3":{"name":"entity.name.type.mixin.webidl"},"4":{"name":"punctuation.terminator.statement.webidl"}},"match":"\\b([_A-Za-z][_A-Za-z0-9]*)\\s+(includes)\\s+([_A-Za-z][_A-Za-z0-9]*)\\s*(;)","name":"meta.definition.includes.webidl"},"inheritance":{"captures":{"1":{"name":"punctuation.separator.inheritance.webidl"},"2":{"name":"entity.other.inherited-class.webidl"}},"match":"(:)\\s*([_A-Za-z][_A-Za-z0-9]*)","name":"meta.inheritance.webidl"},"interface-definition":{"begin":"\\b(interface)\\s+([_A-Za-z][_A-Za-z0-9]*)","beginCaptures":{"1":{"name":"storage.type.interface.webidl"},"2":{"name":"entity.name.type.interface.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.definition.interface.webidl","patterns":[{"include":"#inheritance"},{"include":"#definition-block"},{"include":"#comments"}]},"interface-mixin-definition":{"begin":"\\b(interface)\\s+(mixin)\\s+([_A-Za-z][_A-Za-z0-9]*)","beginCaptures":{"1":{"name":"storage.type.interface.webidl"},"2":{"name":"storage.modifier.mixin.webidl"},"3":{"name":"entity.name.type.mixin.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.definition.interface.mixin.webidl","patterns":[{"include":"#definition-block"},{"include":"#comments"}]},"iterable-member":{"begin":"\\b(?:(async)\\s+)?(iterable)\\s*(<)","beginCaptures":{"1":{"name":"storage.modifier.async.webidl"},"2":{"name":"storage.type.iterable.webidl"},"3":{"name":"punctuation.definition.generic.begin.webidl"}},"end":">\\s*(;)","endCaptures":{"0":{"name":"punctuation.definition.generic.end.webidl"},"1":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.member.iterable.webidl","patterns":[{"include":"#types"},{"match":",","name":"punctuation.separator.comma.webidl"}]},"literals":{"patterns":[{"include":"#string"},{"match":"\\b(true|false)\\b","name":"constant.language.boolean.webidl"},{"match":"\\bnull\\b","name":"constant.language.null.webidl"},{"match":"[-+]?\\bInfinity\\b","name":"constant.language.infinity.webidl"},{"match":"[-+]?\\bNaN\\b","name":"constant.language.nan.webidl"},{"match":"[-+]?0[xX][0-9a-fA-F]+","name":"constant.numeric.hex.webidl"},{"match":"[-+]?((?:[0-9]+\\.[0-9]*|\\.[0-9]+)(?:[eE][-+]?[0-9]+)?|[0-9]+[eE][-+]?[0-9]+)","name":"constant.numeric.float.webidl"},{"match":"[-+]?[0-9]+","name":"constant.numeric.integer.webidl"}]},"maplike-member":{"begin":"\\b(?:(readonly)\\s+)?(maplike)\\s*(<)","beginCaptures":{"1":{"name":"storage.modifier.readonly.webidl"},"2":{"name":"storage.type.maplike.webidl"},"3":{"name":"punctuation.definition.generic.begin.webidl"}},"end":">\\s*(;)","endCaptures":{"0":{"name":"punctuation.definition.generic.end.webidl"},"1":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.member.maplike.webidl","patterns":[{"include":"#types"},{"match":",","name":"punctuation.separator.comma.webidl"}]},"members":{"patterns":[{"include":"#const-member"},{"include":"#attribute-member"},{"include":"#constructor-member"},{"include":"#stringifier-member"},{"include":"#iterable-member"},{"include":"#maplike-member"},{"include":"#setlike-member"},{"include":"#operation-member"}]},"namespace-definition":{"begin":"\\b(namespace)\\s+([_A-Za-z][_A-Za-z0-9]*)","beginCaptures":{"1":{"name":"storage.type.namespace.webidl"},"2":{"name":"entity.name.type.namespace.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.definition.namespace.webidl","patterns":[{"include":"#definition-block"},{"include":"#comments"}]},"operation-member":{"begin":"(?=\\b(?:getter|setter|deleter|static|legacycaller|stringifier|undefined|boolean|byte|octet|bigint|float|double|short|long|unsigned|unrestricted|object|symbol|any|void|DOMString|ByteString|USVString|sequence|record|FrozenArray|ObservableArray|Promise|ArrayBuffer|DataView|Int8Array|Int16Array|Int32Array|Uint8Array|Uint16Array|Uint32Array|Uint8ClampedArray|BigInt64Array|BigUint64Array|Float16Array|Float32Array|Float64Array|[_A-Za-z])|\\()","end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.member.operation.webidl","patterns":[{"include":"#operation-qualifiers"},{"include":"#operation-signature"},{"include":"#types"},{"include":"#comments"}]},"operation-qualifiers":{"patterns":[{"match":"\\b(getter|setter|deleter|static|legacycaller)\\b","name":"storage.modifier.operation.special.webidl"}]},"operation-signature":{"patterns":[{"begin":"\\b([_A-Za-z][_A-Za-z0-9]*)?\\s*(\\()","beginCaptures":{"1":{"name":"entity.name.function.operation.webidl"},"2":{"name":"punctuation.definition.parameters.begin.webidl"}},"end":"\\)","endCaptures":{"0":{"name":"punctuation.definition.parameters.end.webidl"}},"name":"meta.operation.signature.webidl","patterns":[{"include":"#argument"},{"include":"#comments"},{"match":",","name":"punctuation.separator.comma.webidl"}]}]},"partial-definition":{"begin":"\\b(partial)\\s+(?:(interface)\\s+(mixin)\\s+|(interface|dictionary|namespace)\\s+)([_A-Za-z][_A-Za-z0-9]*)","beginCaptures":{"1":{"name":"storage.modifier.partial.webidl"},"2":{"name":"storage.type.interface.webidl"},"3":{"name":"storage.modifier.mixin.webidl"},"4":{"name":"storage.type.definition.webidl"},"5":{"name":"entity.name.type.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.definition.partial.webidl","patterns":[{"include":"#inheritance"},{"include":"#definition-block"},{"include":"#comments"}]},"primitive-type":{"patterns":[{"match":"\\bunsigned\\b","name":"storage.modifier.unsigned.webidl"},{"match":"\\bunrestricted\\b","name":"storage.modifier.unrestricted.webidl"},{"match":"\\b(undefined|boolean|byte|octet|bigint|float|double|short|long|object|symbol|any|void)\\b","name":"support.type.primitive.webidl"}]},"punctuation":{"patterns":[{"match":";","name":"punctuation.terminator.statement.webidl"},{"match":",","name":"punctuation.separator.comma.webidl"},{"match":"=","name":"keyword.operator.assignment.webidl"},{"match":"\\.\\.\\.","name":"keyword.operator.variadic.webidl"},{"match":"<","name":"punctuation.definition.generic.begin.webidl"},{"match":">","name":"punctuation.definition.generic.end.webidl"},{"match":"\\(","name":"punctuation.definition.parameters.begin.webidl"},{"match":"\\)","name":"punctuation.definition.parameters.end.webidl"},{"match":"\\{","name":"punctuation.definition.block.begin.webidl"},{"match":"\\}","name":"punctuation.definition.block.end.webidl"}]},"setlike-member":{"begin":"\\b(?:(readonly)\\s+)?(setlike)\\s*(<)","beginCaptures":{"1":{"name":"storage.modifier.readonly.webidl"},"2":{"name":"storage.type.setlike.webidl"},"3":{"name":"punctuation.definition.generic.begin.webidl"}},"end":">\\s*(;)","endCaptures":{"0":{"name":"punctuation.definition.generic.end.webidl"},"1":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.member.setlike.webidl","patterns":[{"include":"#types"}]},"special-type":{"match":"\\b(BufferSource|AllowSharedBufferSource|ArrayBufferView)\\b","name":"support.type.special.webidl"},"string":{"begin":"\"","beginCaptures":{"0":{"name":"punctuation.definition.string.begin.webidl"}},"end":"\"","endCaptures":{"0":{"name":"punctuation.definition.string.end.webidl"}},"name":"string.quoted.double.webidl","patterns":[{"include":"#string-escapes"}]},"string-escapes":{"patterns":[{"match":"\\\\(?:[\"'\\\\bfnrtv]|0|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})","name":"constant.character.escape.webidl"},{"match":"\\\\.","name":"invalid.illegal.unknown-escape.webidl"}]},"string-type":{"match":"\\b(DOMString|ByteString|USVString)\\b","name":"support.type.string.webidl"},"stringifier-member":{"begin":"\\b(stringifier)\\b","beginCaptures":{"1":{"name":"storage.modifier.stringifier.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.member.stringifier.webidl","patterns":[{"include":"#attribute-member"},{"include":"#operation-signature"},{"include":"#types"}]},"typedef-definition":{"begin":"\\b(typedef)\\b","beginCaptures":{"1":{"name":"storage.type.typedef.webidl"}},"end":";","endCaptures":{"0":{"name":"punctuation.terminator.statement.webidl"}},"name":"meta.definition.typedef.webidl","patterns":[{"include":"#types"},{"match":"\\b[_A-Za-z][_A-Za-z0-9]*\\b","name":"entity.name.type.typedef.webidl"},{"include":"#comments"}]},"types":{"patterns":[{"include":"#union-type"},{"include":"#generic-type"},{"include":"#primitive-type"},{"include":"#string-type"},{"include":"#buffer-type"},{"include":"#special-type"},{"include":"#identifier-type"},{"match":"\\?","name":"keyword.operator.nullable.webidl"}]},"union-type":{"begin":"\\(","beginCaptures":{"0":{"name":"punctuation.definition.union.begin.webidl"}},"end":"\\)","endCaptures":{"0":{"name":"punctuation.definition.union.end.webidl"}},"name":"meta.type.union.webidl","patterns":[{"include":"#types"},{"match":"\\bor\\b","name":"keyword.operator.union.or.webidl"},{"include":"#comments"}]}},"scopeName":"source.webidl"},
+};
+
+/*
+Microlighter
+MIT License
+Copyright (c) 2026 Dave Rupert
+https://github.com/davatron5000/microlighter
+*/
+
+const languageAliases = {
+  "1c": "bsl",
+  "1c-query": "sdbl",
+  actionscript: "actionscript-3",
+  adoc: "asciidoc",
+  ahk1: "ahk",
+  as3: "actionscript-3",
+  asm: "assembly",
+  batch: "bat",
+  be: "berry",
+  bison: "yacc",
+  "c#": "csharp",
+  "c++": "cpp",
+  cdc: "cadence",
+  chpl: "chapel",
+  clj: "clojure",
+  "closure-templates": "soy",
+  cmd: "bat",
+  coffeescript: "coffee",
+  console: "shellsession",
+  cql: "cypher",
+  diff: "git-diff",
+  docker: "dockerfile",
+  elisp: "emacs-lisp",
+  erl: "erlang",
+  f: "fortran-fixed-form",
+  "f#": "fsharp",
+  f03: "fortran-free-form",
+  f08: "fortran-free-form",
+  f18: "fortran-free-form",
+  f77: "fortran-fixed-form",
+  f90: "fortran-free-form",
+  f95: "fortran-free-form",
+  flex: "lex",
+  for: "fortran-fixed-form",
+  fs: "fsharp",
+  fsl: "jssm",
+  ftl: "fluent",
+  gd: "gdscript",
+  gjs: "glimmer-js",
+  golang: "go",
+  gql: "graphql",
+  grm: "gold",
+  gts: "glimmer-ts",
+  hbs: "handlebars",
+  hs: "haskell",
+  idl: "webidl",
+  jade: "pug",
+  jl: "julia",
+  js: "javascript",
+  jsx: "javascript",
+  justfile: "just",
+  lean4: "lean",
+  lisp: "common-lisp",
+  makefile: "make",
+  markup: "html",
+  mbt: "moonbit",
+  mbti: "moonbit",
+  md: "markdown",
+  mediawiki: "wikitext",
+  mmd: "mermaid",
+  nar: "narrat",
+  nf: "nextflow",
+  nu: "nushell",
+  peggy: "pegjs",
+  perl6: "raku",
+  protobuf: "proto",
+  py: "python",
+  ql: "codeql",
+  rb: "ruby",
+  regex: "regexp",
+  "ruby-signature": "rbs",
+  sass: "scss",
+  scad: "openscad",
+  sh: "bash",
+  shader: "shaderlab",
+  shell: "bash",
+  shellscript: "bash",
+  spl: "splunk",
+  styl: "stylus",
+  surql: "surrealql",
+  svg: "html",
+  talon: "talonscript",
+  tres: "gdresource",
+  ts: "typescript",
+  tscn: "gdresource",
+  tsp: "typespec",
+  typ: "typst",
+  vim: "viml",
+  vimscript: "viml",
+  vy: "vyper",
+  wiki: "wikitext",
+  wl: "wolfram",
+  yml: "yaml",
+  zsh: "bash",
+  "文言": "wenyan"
+};
+
+const normalizeLanguage = (language, aliases = {}) =>
+  aliases[language] || languageAliases[language] || language;
+
+const getExternalLanguages = value => {
+  const languages = new Set();
+  const visit = item => {
+    if (Array.isArray(item)) {
+      item.forEach(visit);
+    } else if (item && typeof item === "object") {
+      if (typeof item.include === "string" && !/^[#$]/.test(item.include)) {
+        const scope = item.include.split("#")[0];
+        const match = scope.match(/^(?:source|text)\.([a-z0-9_-]+)/);
+        if (match) languages.add(match[1]);
+      }
+      Object.values(item).forEach(visit);
+    }
+  };
+  visit(value);
+  return languages;
+};
+
+const inlinedGrammars = typeof highlightGrammars !== "undefined" ? highlightGrammars : {};
+
+const getGrammar = language => Promise.resolve(inlinedGrammars[language] || null);
+
+const createGrammarLoader = (importLanguage = getGrammar) => {
+  const loadingLanguages = new Map();
+  const grammars = {
+    languages: {},
+    scopes: new Map()
+  };
+
+  for (const [lang, grammar] of Object.entries(inlinedGrammars)) {
+    if (grammar && grammar.scopeName) {
+      grammars.languages[lang] = grammar;
+      grammars.scopes.set(grammar.scopeName, grammar);
+    }
+  }
+
+  const loadGrammar = language => {
+    if (!loadingLanguages.has(language)) {
+      const grammarModule = importLanguage(language).then(grammar => {
+        if (grammar) {
+          grammars.languages[language] = grammar;
+          grammars.scopes.set(grammar.scopeName, grammar);
+        }
+        return grammar;
+      });
+      loadingLanguages.set(language, grammarModule);
+    }
+
+    return loadingLanguages.get(language);
+  };
+
+  return async languages => {
+    const visited = new Set();
+    let pending = [...new Set(languages)]
+      .filter(language => /^[a-z0-9_-]+$/.test(language));
+
+    while (pending.length) {
+      pending.forEach(language => visited.add(language));
+      const loaded = (await Promise.all(pending.map(loadGrammar))).filter(Boolean);
+      pending = [...new Set(loaded.flatMap(grammar =>
+        grammar.dependencies || [...getExternalLanguages(grammar)]
+      ))].map(language => normalizeLanguage(language)).filter(language => !visited.has(language));
+    }
+
+    return grammars;
+  };
+};
+
+const getLanguageClass = element => [...element.classList]
+  .find(className => className.startsWith("language-") || className.startsWith("lang-"))
+  ?.replace(/^(?:language|lang)-/, "");
+
+const getLanguage = codeBlock => {
+  const pre = codeBlock.parentElement;
+  const language = codeBlock.dataset.language
+    || getLanguageClass(codeBlock)
+    || pre?.dataset.language
+    || (pre ? getLanguageClass(pre) : "")
+    || "";
+
+  return language.toLowerCase();
+};
+
+const loadGrammars = createGrammarLoader();
+const highlights = new Map();
+const noMatch = { indices: [[Infinity, Infinity]] };
+
+const themeCategories = new Set([
+  "anchor", "animation", "at-rule", "attribute-name", "attribute-value",
+  "boolean", "character-entity", "comment", "constant", "decorator",
+  "deleted", "doctype", "entity", "function", "important", "inserted",
+  "interpolation", "key", "keyword", "link", "numeric", "operator",
+  "property", "punctuation", "quote", "raw", "regexp", "section",
+  "selector", "storage", "string", "support", "symbol", "tag", "type",
+  "variable"
+]);
+
+const entityNameAliases = {
+  class: "type", struct: "type", interface: "type", enum: "type",
+  trait: "type", module: "type", namespace: "type", record: "type",
+  alias: "type", method: "function", macro: "function",
+  constructor: "function", command: "function", label: "constant",
+  "goto-label": "constant", filename: "string", field: "property",
+  member: "property"
+};
+
+const getScopeCategory = scope => {
+  const parts = scope.split(".");
+  const [first, second, third] = parts;
+
+  if (first === "markup") {
+    if (["quote", "inserted", "deleted", "raw"].includes(second)) return second;
+    if (second === "heading") return "section";
+    if (second === "code" || second === "inline") return "raw";
+    if (second === "underline" || second === "link") return "link";
+    if (second === "bold" || second === "italic") return "keyword";
+    if (second === "list") return "punctuation";
+  }
+  if (first === "entity" && second === "name") {
+    if (themeCategories.has(third)) return third;
+    return entityNameAliases[third] || "type";
+  }
+  if (first === "entity" && second === "other") {
+    if (third === "attribute-name") return "attribute-name";
+    if (third === "inherited-class") return "type";
+  }
+  if (scope.startsWith("constant.character.entity")) return "character-entity";
+  if (parts.includes("numeric")) return "numeric";
+  if (first === "support") {
+    if (second === "function") return "function";
+    if (second === "constant") return "constant";
+    if (second === "variable") return "variable";
+    if (scope.startsWith("support.type.property-name")) return "property";
+    return "support";
+  }
+  if (parts.includes("attribute-value")) return "attribute-value";
+  if (scope.startsWith("string.other.link")) return "link";
+  if (parts.includes("preprocessor")) return "keyword";
+
+  for (const part of [
+    "doctype", "at-rule", "important", "regexp", "boolean",
+    "symbol", "operator", "attribute-name"
+  ]) {
+    if (parts.includes(part)) return part;
+  }
+
+  if ([
+    "comment", "string", "constant", "storage", "keyword",
+    "variable", "punctuation", "entity", "support"
+  ].includes(first)) return first;
+};
+
+const getCategory = scope => {
+  if (!scope) return;
+  if (!scope.includes(" ")) return getScopeCategory(scope);
+  const tokens = scope.split(/\s+/);
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    const cat = getScopeCategory(tokens[i]);
+    if (cat) return cat;
+  }
+};
+
+const findNode = (textNodes, offset, isEnd) => {
+  let low = 0;
+  let high = textNodes.length - 1;
+  while (low <= high) {
+    const mid = (low + high) >> 1;
+    const item = textNodes[mid];
+    if (isEnd ? (offset > item.start && offset <= item.end) : (offset >= item.start && offset < item.end)) {
+      return [item.node, offset - item.start];
+    }
+    if (offset <= item.start) {
+      high = mid - 1;
+    } else {
+      low = mid + 1;
+    }
+  }
+  const fallback = isEnd ? textNodes.at(-1) : textNodes[0];
+  return [fallback.node, isEnd ? fallback.node.data.length : 0];
+};
+
+const addRange = (textNodes, start, end, scope) => {
+  const category = getCategory(scope);
+  if (!category || start === end) return;
+
+  const [startNode, startOffset] = findNode(textNodes, start, false);
+  const [endNode, endOffset] = findNode(textNodes, end, true);
+
+  const range = new Range();
+  range.setStart(startNode, startOffset);
+  range.setEnd(endNode, endOffset);
+
+  if (!highlights.has(category)) highlights.set(category, new Highlight());
+  highlights.get(category).add(range);
+};
+
+const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const expandEnd = (pattern, beginMatch) => pattern.replace(/\\(\d+)/g, (reference, index) => {
+  return beginMatch[index] === undefined ? reference : escapeRegex(beginMatch[index]);
+});
+
+const getRules = rule => {
+  if (!rule) return [];
+  if (Array.isArray(rule)) return rule;
+
+  if (rule.match || rule.begin || rule.include) return [rule];
+  return rule.patterns || [];
+};
+
+const compileRegex = (pattern, flags) => {
+  try {
+    return new RegExp(pattern, flags);
+  } catch {
+    return null;
+  }
+};
+
+const highlightAll = async ({
+  root = document,
+  selector = "[data-language], pre.highlight, code.highlight, pre > code",
+  languageAliases
+} = {}) => {
+  const elements = [...root.querySelectorAll(selector)];
+  const codeBlocks = elements.filter(el => {
+    if (el.tagName === "PRE" && el.querySelector(":scope > code")) return false;
+    const language = normalizeLanguage(getLanguage(el), languageAliases);
+    return language && language !== "none";
+  });
+  const languages = codeBlocks.map(codeBlock =>
+    normalizeLanguage(getLanguage(codeBlock), languageAliases)
+  );
+  const grammars = await loadGrammars(languages);
+  const regexes = new Map();
+  let matches = new Map();
+
+  highlights.forEach((ranges, category) => {
+    if (CSS.highlights.get(category) === ranges) CSS.highlights.delete(category);
+    ranges.clear();
+  });
+
+  const exec = (pattern, text, start, end, anchor = 0) => {
+    if (/(?:^|[^\\])(?:\\\\)*\\G/.test(pattern)) {
+      let entry = regexes.get(pattern);
+      if (!entry) {
+        const atPat = pattern
+          .replace(/((?:^|[^\\])(?:\\\\)*)\(\?(?:<!|!)\\G\)/g, "$1(?!)")
+          .replace(/((?:^|[^\\])(?:\\\\)*)\\G/g, "$1");
+        const afterPat = pattern.replace(/((?:^|[^\\])(?:\\\\)*)\\G/g, "$1(?!)");
+        entry = {
+          at: compileRegex(atPat, "dym"),
+          after: compileRegex(afterPat, "dgm")
+        };
+        regexes.set(pattern, entry);
+      }
+      if (start === anchor && entry.at) {
+        entry.at.lastIndex = anchor;
+        const m = entry.at.exec(text);
+        if (m && m.indices[0][0] < end && m.indices[0][1] <= end) return m;
+      }
+      if (entry.after) {
+        const searchStart = start <= anchor ? anchor + 1 : start;
+        if (searchStart < end) {
+          entry.after.lastIndex = searchStart;
+          const m = entry.after.exec(text);
+          if (m && m.indices[0][0] < end && m.indices[0][1] <= end) return m;
+        }
+      }
+      return null;
+    }
+
+    let match = matches.get(pattern);
+
+    if (!match || match.indices[0][0] < start) {
+      if (!regexes.has(pattern)) regexes.set(pattern, compileRegex(pattern, "dgm"));
+      const regex = regexes.get(pattern);
+      if (!regex) {
+        matches.set(pattern, noMatch);
+        return null;
+      }
+      regex.lastIndex = start;
+      match = regex.exec(text) || noMatch;
+      matches.set(pattern, match);
+    }
+
+    return match.indices[0][0] < end && match.indices[0][1] <= end
+      ? match
+      : null;
+  };
+
+  const resolveInclude = (include, grammar, baseGrammar) => {
+    if (include === "$self") return { grammar, rules: grammar.patterns };
+    if (include === "$base") return { grammar: baseGrammar, rules: baseGrammar.patterns };
+
+    if (include[0] === "#") {
+      return { grammar, rules: getRules(grammar.repository?.[include.slice(1)]) };
+    }
+
+    const [scopeName, repositoryName] = include.split("#");
+    const includedGrammar = grammars.scopes.get(scopeName);
+    if (!includedGrammar) return null;
+
+    return {
+      grammar: includedGrammar,
+      rules: repositoryName
+        ? getRules(includedGrammar.repository?.[repositoryName])
+        : includedGrammar.patterns
+    };
+  };
+
+  const expandRules = (rules, grammar, baseGrammar, activeIncludes = new Set()) => {
+    const expanded = [];
+
+    rules.forEach(rule => {
+      if (rule.include) {
+        const includeKey = `${grammar.scopeName}:${rule.include}`;
+        if (activeIncludes.has(includeKey)) return;
+
+        const included = resolveInclude(rule.include, grammar, baseGrammar);
+        if (!included) return;
+
+        const nestedIncludes = new Set(activeIncludes);
+        nestedIncludes.add(includeKey);
+        expanded.push(...expandRules(included.rules, included.grammar, baseGrammar, nestedIncludes));
+        return;
+      }
+
+      if (rule.match || (rule.begin && rule.end)) {
+        expanded.push({ grammar, rule });
+      } else if (rule.patterns) {
+        expanded.push(...expandRules(rule.patterns, grammar, baseGrammar, activeIncludes));
+      }
+    });
+
+    return expanded;
+  };
+
+  const nextRule = (text, contexts, start, end, anchor) => {
+    let winner = null;
+
+    contexts.forEach(context => {
+      const pattern = context.rule.match || context.rule.begin;
+      const match = exec(pattern, text, start, end, anchor);
+      if (!match) return;
+
+      if (!winner || match.indices[0][0] < winner.match.indices[0][0]) {
+        winner = { ...context, match };
+      }
+    });
+
+    return winner;
+  };
+
+  const addCaptures = (text, textNodes, match, captures, grammar, baseGrammar, depth) => {
+    if (!captures) return;
+    Object.entries(captures).forEach(([index, capture]) => {
+      const offsets = match.indices[+index];
+      if (!offsets) return;
+      if (capture.name) addRange(textNodes, ...offsets, capture.name);
+      if (capture.patterns && offsets[0] < offsets[1]) {
+        scanRegion(text, textNodes, capture.patterns, offsets[0], offsets[1], grammar, baseGrammar, null, depth + 1);
+      }
+    });
+  };
+
+  const scanRegion = (text, textNodes, rules, start, end, grammar, baseGrammar = grammar, closing = null, depth = 0) => {
+    if (depth > 64) return { contentEnd: end, end, match: null };
+    const contexts = expandRules(rules, grammar, baseGrammar);
+    let cursor = start;
+
+    while (cursor < end) {
+      const candidate = nextRule(text, contexts, cursor, end, start);
+      const endMatch = closing ? exec(closing.pattern, text, cursor, end, start) : null;
+      const candidateStart = candidate?.match.indices[0][0] ?? Infinity;
+      const endStart = endMatch?.indices[0][0] ?? Infinity;
+
+      if (endMatch && (endStart < candidateStart || (endStart === candidateStart && !closing?.applyEndPatternLast))) {
+        return { contentEnd: endStart, end: endMatch.indices[0][1], match: endMatch };
+      }
+
+      if (!candidate) return { contentEnd: end, end, match: null };
+
+      const { rule, match, grammar: ruleGrammar } = candidate;
+      if (rule.match) {
+        if (rule.name) addRange(textNodes, ...match.indices[0], rule.name);
+        addCaptures(text, textNodes, match, rule.captures, ruleGrammar, baseGrammar, depth);
+        cursor = match.indices[0][1] > cursor ? match.indices[0][1] : cursor + 1;
+        continue;
+      }
+
+      const nested = scanRegion(
+        text,
+        textNodes,
+        rule.patterns || [],
+        match.indices[0][1],
+        end,
+        ruleGrammar,
+        baseGrammar,
+        { pattern: expandEnd(rule.end, match), applyEndPatternLast: rule.applyEndPatternLast },
+        depth + 1
+      );
+
+      if (rule.name) addRange(textNodes, match.indices[0][0], nested.end, rule.name);
+      if (rule.contentName) addRange(textNodes, match.indices[0][1], nested.contentEnd, rule.contentName);
+      addCaptures(text, textNodes, match, rule.beginCaptures || rule.captures, ruleGrammar, baseGrammar, depth);
+      if (nested.match) addCaptures(text, textNodes, nested.match, rule.endCaptures || rule.captures, ruleGrammar, baseGrammar, depth);
+
+      cursor = nested.end > cursor ? nested.end : cursor + 1;
+    }
+
+    return { contentEnd: end, end, match: null };
+  };
+
+  codeBlocks.forEach((codeBlock, index) => {
+    const language = languages[index];
+    if (!language || language === "none") return;
+    const grammar = grammars.languages[language];
+    if (!grammar) return;
+
+    codeBlock.normalize();
+
+    const walker = document.createTreeWalker(codeBlock, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    let text = "";
+    let n;
+    while ((n = walker.nextNode())) {
+      if (n.data.length === 0) continue;
+      textNodes.push({
+        node: n,
+        start: text.length,
+        end: text.length + n.data.length,
+      });
+      text += n.data;
+    }
+
+    if (!textNodes.length) return;
+
+    matches = new Map();
+
+    scanRegion(text, textNodes, grammar.patterns, 0, text.length, grammar);
+  });
+
+  highlights.forEach((ranges, category) => {
+    if (ranges.size) CSS.highlights.set(category, ranges);
+  });
+
+  return codeBlocks;
+};
+
+document.addEventListener("syntax-highlight", () => highlightAll());
+highlightAll();
+}
+</script>
+<script>/* Boilerplate: script-ref-hints */
+"use strict";
+{
+let refsData = {
+"struct.html#elementdef-g": {"displayText":"g","export":true,"for_":[],"level":"","normative":true,"shortname":"svg2","spec":"svg2","status":"local","text":"g","type":"element","url":"struct.html#elementdef-g"},
+};
+
+function mkRefHint(link, ref) {
+    const linkText = link.textContent;
+    let dfnTextElements = '';
+    if (ref.displayText.toLowerCase() != linkText.toLowerCase()) {
+        // Give the original term if it's being displayed in a different way.
+        // But allow casing differences, they're insignificant.
+        dfnTextElements =
+            mk.li({},
+                mk.b({}, "Term: "),
+                mk.span({}, ref.displayText)
+            );
+    }
+    const forList = ref.for_;
+    let forListElements;
+    if(forList.length == 0) {
+        forListElements = [];
+    } else if(forList.length == 1) {
+        forListElements = mk.li({},
+            mk.b({}, "For: "),
+            mk.span({}, forList[0]),
+        );
+    } else {
+        forListElements = mk.li({},
+            mk.b({}, "For: "),
+            mk.ul({},
+                ...forList.map(forItem =>
+                    mk.li({},
+                        mk.span({}, forItem)
+                    ),
+                ),
+            ),
+        );
+    }
+    const url = ref.url;
+    const safeUrl = encodeURIComponent(url);
+    const hintPanel = mk.aside({
+        class: "ref-hint",
+        id: `ref-hint-for-${safeUrl}`,
+        "data-for": url,
+        "aria-label": `Reference details for ${ref.displayText}`,
+    },
+        mk.ul({},
+            dfnTextElements,
+            mk.li({},
+                mk.b({}, "URL: "),
+                mk.a({ href: url, class: "ref" }, url),
+            ),
+            mk.li({},
+                mk.b({}, "Type: "),
+                mk.span({}, `${ref.type}`),
+            ),
+            mk.li({},
+                mk.b({}, "Spec: "),
+                mk.span({}, `${ref.spec ? ref.spec : ''}`),
+            ),
+            forListElements
+        ),
+    );
+    hintPanel.forLink = link;
+    setupRefHintEventListeners(link, hintPanel);
+    return hintPanel;
+}
+
+function hideAllRefHints() {
+    queryAll(".ref-hint").forEach(el=>hideRefHint(el));
+}
+
+function hideRefHint(refHint) {
+    const link = refHint.forLink;
+    link.setAttribute("aria-expanded", "false");
+    if(refHint.teardownEventListeners) {
+        refHint.teardownEventListeners();
+    }
+    refHint.remove();
+}
+
+function showRefHint(link) {
+    if(link.classList.contains("dfn-link")) return;
+    const url = link.getAttribute("href");
+    const refHintKey = link.getAttribute("data-refhint-key");
+    let key = url;
+    if(refHintKey) {
+        key = refHintKey + "_" + url;
+    }
+    const ref = refsData[key];
+    if(!ref) return;
+
+    hideAllRefHints(); // Only display one at this time.
+
+    const refHint = mkRefHint(link, ref);
+    append(document.body, refHint);
+    link.setAttribute("aria-expanded", "true");
+    positionRefHint(refHint);
+}
+
+function setupRefHintEventListeners(link, refHint) {
+    if (refHint.teardownEventListeners) return;
+    // Add event handlers to hide the refHint after the user moves away
+    // from both the link and refHint, if not hovering either within one second.
+    let timeout = null;
+    const startHidingRefHint = (event) => {
+        if (timeout) {
+            clearTimeout(timeout);
+        }
+        timeout = setTimeout(() => {
+            hideRefHint(refHint);
+        }, 1000);
+    }
+    const resetHidingRefHint = (event) => {
+        if (timeout) clearTimeout(timeout);
+        timeout = null;
+    };
+    link.addEventListener("mouseleave", startHidingRefHint);
+    link.addEventListener("mouseenter", resetHidingRefHint);
+    link.addEventListener("blur", startHidingRefHint);
+    link.addEventListener("focus", resetHidingRefHint);
+    refHint.addEventListener("mouseleave", startHidingRefHint);
+    refHint.addEventListener("mouseenter", resetHidingRefHint);
+    refHint.addEventListener("blur", startHidingRefHint);
+    refHint.addEventListener("focus", resetHidingRefHint);
+
+    refHint.teardownEventListeners = () => {
+        // remove event listeners
+        resetHidingRefHint();
+        link.removeEventListener("mouseleave", startHidingRefHint);
+        link.removeEventListener("mouseenter", resetHidingRefHint);
+        link.removeEventListener("blur", startHidingRefHint);
+        link.removeEventListener("focus", resetHidingRefHint);
+        refHint.removeEventListener("mouseleave", startHidingRefHint);
+        refHint.removeEventListener("mouseenter", resetHidingRefHint);
+        refHint.removeEventListener("blur", startHidingRefHint);
+        refHint.removeEventListener("focus", resetHidingRefHint);
+    };
+}
+
+function positionRefHint(refHint) {
+    const link = refHint.forLink;
+    const linkPos = getBounds(link);
+    refHint.style.top = linkPos.bottom + "px";
+    refHint.style.left = linkPos.left + "px";
+
+    const panelPos = refHint.getBoundingClientRect();
+    const panelMargin = 8;
+    const maxRight = document.body.parentNode.clientWidth - panelMargin;
+    if (panelPos.right > maxRight) {
+        const overflowAmount = panelPos.right - maxRight;
+        const newLeft = Math.max(panelMargin, linkPos.left - overflowAmount);
+        refHint.style.left = newLeft + "px";
+    }
+}
+
+// TODO: shared util
+// Returns the root-level absolute position {left and top} of element.
+function getBounds(el, relativeTo=document.body) {
+    const relativeRect = relativeTo.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    const top = elRect.top - relativeRect.top;
+    const left = elRect.left - relativeRect.left;
+    return {
+        top,
+        left,
+        bottom: top + elRect.height,
+        right: left + elRect.width,
+    }
+}
+
+function showRefHintListener(e) {
+    // If the target isn't in a link (or is a link),
+    // just ignore it.
+    let link = e.target.closest("a");
+    if(!link) return;
+
+    // If the target is in a ref-hint panel
+    // (aka a link in the already-open one),
+    // also just ignore it.
+    if(link.closest(".ref-hint")) return;
+
+    // Otherwise, show the panel for the link.
+    showRefHint(link);
+}
+
+function hideAllHintsListener(e) {
+    // If the click is inside a ref-hint panel, ignore it.
+    if(e.target.closest(".ref-hint")) return;
+    // Otherwise, close all the current panels.
+    hideAllRefHints();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    document.body.addEventListener("mousedown", showRefHintListener);
+    document.body.addEventListener("focus", showRefHintListener);
+
+    document.body.addEventListener("click", hideAllHintsListener);
+});
+
+window.addEventListener("resize", () => {
+    // Hide any open ref hint.
+    hideAllRefHints();
+});
+}
+</script>
+</body>
+</html>
